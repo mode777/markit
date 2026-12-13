@@ -18,10 +18,26 @@ import {
 } from "./connectionContext";
 
 function createClient(connection: StoredConnection): StratofoldClient {
+  return createClientFromParts(
+    connection.baseUrl,
+    connection.vdirId,
+    connection.token,
+  );
+}
+
+function createClientFromParts(
+  baseUrl: string,
+  vdir: string,
+  token: string,
+): StratofoldClient {
   return new StratofoldClient({
-    baseUrl: connection.baseUrl,
-    vdir: connection.vdirId,
-    token: connection.token,
+    baseUrl,
+    vdir,
+    token,
+    // Stratofold file responses have no Cache-Control. Without this, a browser
+    // can reuse the pre-write body after a highlight and "lose" the mark.
+    fetch: (input, init) =>
+      fetch(input, { ...init, cache: "no-store" }),
   });
 }
 
@@ -49,11 +65,11 @@ export function ConnectionProvider({
 
     try {
       const parts = parseConnectionString(connectionString);
-      const candidate = new StratofoldClient({
-        baseUrl: parts.baseUrl,
-        vdir: parts.vdir,
-        token: parts.token,
-      });
+      const candidate = createClientFromParts(
+        parts.baseUrl,
+        parts.vdir,
+        parts.token,
+      );
       const info: TokenInfo = await candidate.tokenInfo();
 
       if (info.vdir.id !== parts.vdir) {

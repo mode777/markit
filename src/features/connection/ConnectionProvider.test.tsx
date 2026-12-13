@@ -110,6 +110,28 @@ describe("ConnectionProvider", () => {
     expect(result.current.connection).toBeNull();
   });
 
+  it("bypasses the HTTP cache for file reads", async () => {
+    writeConnection(testConnection);
+    const fetchMock = vi.fn(async () => new Response("fresh"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useConnection(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ConnectionProvider>{children}</ConnectionProvider>
+      ),
+    });
+
+    await act(async () => {
+      const response = await result.current.client?.read("note.md");
+      await response?.text();
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/files/"),
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
   it("restores a stored connection", () => {
     writeConnection(testConnection);
 

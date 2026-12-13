@@ -18,6 +18,22 @@ async function openNote(page: import("@playwright/test").Page) {
   ).toBeVisible();
 }
 
+async function selectUntilBar(
+  page: import("@playwright/test").Page,
+  phrase: string,
+  buttonName: "Highlight" | "Copy",
+) {
+  await expect
+    .poll(async () => {
+      await selectPhrase(page, phrase);
+      return page
+        .getByRole("button", { name: buttonName })
+        .isVisible()
+        .catch(() => false);
+    }, { timeout: 10_000 })
+    .toBe(true);
+}
+
 async function selectPhrase(
   page: import("@playwright/test").Page,
   phrase: string,
@@ -59,7 +75,7 @@ test("creates a highlight and persists it", async ({ page }) => {
   await mockWrite(page);
   await openNote(page);
 
-  await selectPhrase(page, "short note");
+  await selectUntilBar(page, "short note", "Highlight");
   await page.getByRole("button", { name: "Highlight" }).click();
 
   await expect(
@@ -83,7 +99,7 @@ test("refuses a concurrent edit without writing", async ({ page }) => {
   await mockWrite(page);
   await openNote(page);
 
-  await selectPhrase(page, "short note");
+  await selectUntilBar(page, "short note", "Highlight");
   documents[notePath] = "# On Attention\n\nChanged elsewhere.\n";
 
   await page.getByRole("button", { name: "Highlight" }).click();
@@ -101,7 +117,7 @@ test("offers no highlight action to a viewer", async ({ page }) => {
   await mockWrite(page);
   await openNote(page);
 
-  await selectPhrase(page, "short note");
+  await selectUntilBar(page, "short note", "Copy");
 
   await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Highlight" })).toHaveCount(0);
