@@ -23,23 +23,26 @@ live and the deploy run is green.
 
 ## M1 — Connect, browse, read
 
-- [ ] Connection screen: paste, local parse, `tokenInfo()` verification, role
+- [x] Connection screen: paste, local parse, `tokenInfo()` verification, role
       display, explicit “stored on this device” note.
-- [ ] Persist `{ baseUrl, vdirId, token, vdirName, role }`; restore on launch;
+- [x] Persist `{ baseUrl, vdirId, token, vdirName, role }`; restore on launch;
       disconnect clears it.
-- [ ] Library: `list()`, Markdown-only filter, folders-first alphabetical sort,
+- [x] Library: `list()`, Markdown-only filter, folders-first alphabetical sort,
       breadcrumbs, pull-to-refresh, empty/error states.
-- [ ] Reader route with path encoding and back navigation.
-- [ ] Markdown pipeline: remark + GFM + custom React renderer, annotated source
+- [x] Reader route with path encoding and back navigation.
+- [x] Markdown pipeline: remark + GFM + custom React renderer, annotated source
       offsets, safe links, no raw HTML.
-- [ ] Reading typography and paper/night tokens; text size and line height
+- [x] Reading typography and paper/night tokens; text size and line height
       settings.
-- [ ] Reading position per file, restored on return.
+- [x] Reading position per file, restored on return.
 
 **Exit:** on a phone, connect with a real editor token, navigate three levels of
 folders, open a GFM note (headings, lists, quote, code, table), read it
 comfortably, leave, and return to the same position. A viewer token hides writing
 affordances. No console errors, no layout overflow at 320 px.
+
+**Status:** implementation and the automated fixture gate are complete. The
+real-vdir half of this exit check needs a test editor token supplied out-of-band.
 
 ## M2 — Highlights
 

@@ -68,6 +68,21 @@ Display a Markdown document as a calm, phone-first reading view.
   Rationale: An unhandled fetch failure looks like a broken app.
   Fit: An unopened note shows the explanation and no blank screen.
 
+- `READER-TITLE` — Choose a single document title.
+  When the document starts with a level-one heading, MarkIt shall use that heading as the title and shall not render another title above it; otherwise it shall use the filename without its Markdown extension.
+  Rationale: A duplicated title wastes the first screen and looks unfinished.
+  Fit: An H1-first fixture renders one matching heading; a filename-first fixture renders the filename-derived title once.
+
+- `READER-INTERNAL-LINK` — Resolve links within the vdir.
+  When the reader activates a relative or root-relative Markdown link, MarkIt shall resolve it against the current document, route Markdown targets to `/read`, and route other targets to the library.
+  Rationale: Notes link to each other; internal navigation should feel native.
+  Fit: `../essays/next.md` opens the reader; a folder link opens that folder; a fragment stays in the document.
+
+- `READER-ERROR` — Explain document failures.
+  If a document cannot be opened, MarkIt shall distinguish an unauthorized token, a forbidden path, a missing file, a network failure, and a server failure, with the applicable next action.
+  Rationale: A reader that shows a blank page cannot be trusted with notes.
+  Fit: Each failure class renders its own message; unauthorized offers Settings, missing offers the library, and network offers Retry.
+
 - `READ-RESPONSIVE` — Fit every phone.
   MarkIt shall avoid horizontal page overflow at 320–430 px, keep code blocks and tables horizontally scrollable within their block, respect safe-area insets, and remain usable at 200% text scaling.
   Rationale: Reading must not require sideways scrolling or clipped text.

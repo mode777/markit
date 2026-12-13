@@ -9,6 +9,10 @@ if (!root) {
   throw new Error("Missing #root element");
 }
 
+if ("scrollRestoration" in window.history) {
+  window.history.scrollRestoration = "manual";
+}
+
 createRoot(root).render(
   <StrictMode>
     <App />

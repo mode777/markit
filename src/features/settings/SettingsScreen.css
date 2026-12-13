@@ -1,0 +1,99 @@
+.settings-list {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.settings-confirm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+
+.settings-confirm p {
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+}
+
+.settings-confirm .settings-actions {
+  margin-top: 0;
+}
+
+.text-size-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.text-size-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.text-size-step:disabled {
+  opacity: 0.35;
+}
+
+.text-size-value {
+  min-width: 4.25rem;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.settings-choice {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-choice legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+}
+
+.choice-option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--ink);
+}
+
+.settings-preview {
+  margin: 0.5rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+}

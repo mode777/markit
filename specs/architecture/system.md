@@ -24,18 +24,19 @@
 
 | Module | Responsibility | Depends on | Code / spec |
 |---|---|---|---|
-| App shell and routes | Boot, route between Connect, Library, Reader, Settings; error boundary; update prompt | PWA, storage | `src/main.tsx`, `src/App.tsx`; feature routes planned in `src/app/` |
+| App shell and routes | Boot, route between Connect, Library, Reader, Settings; error boundary; update prompt | PWA, storage | `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx` |
 | Quality gates | Lint, typecheck, component tests, and credential-shaped build-output scan | App shell, scripts | `eslint.config.js`, `vitest.config.ts`, `scripts/check-secrets.mjs` |
 | Delivery | 404 fallback, local Pages server, browser smoke, Pages workflow | App shell, PWA | `scripts/copy-404.mjs`, `scripts/serve-dist.mjs`, `tests/e2e/`, `.github/workflows/pages.yml` |
-| Connection | Parse and verify a connection string, expose the configured client and role, disconnect | Stratofold gateway, storage | planned `src/features/connection/`; [module-connection](./module-connection.md) |
-| Stratofold gateway | One configured client; error normalization; per-file write mutex | `@stratofold/client` | planned `src/lib/stratofold/` |
-| Library | List a path, filter Markdown, folders-first sort, breadcrumbs, refresh, stale/offline states | Gateway, storage | planned `src/features/library/`; [requirements](../requirements/library.md) |
-| Reader | Load a document, render it, restore position, manage transient chrome and progress | Markdown engine, storage | planned `src/features/reader/`; [requirements](../requirements/reader.md) |
-| Markdown engine | Parse GFM, preserve source offsets, render React elements, recognise `==…==` | `unified`, `remark` | planned `src/lib/markdown/`; [module-markdown](./module-markdown.md) |
+| Connection | Parse and verify a connection string, expose the configured client and role, disconnect | Stratofold gateway, storage | `src/features/connection/`; [module-connection](./module-connection.md) |
+| Stratofold gateway | One configured client; error normalization; per-file write mutex | `@stratofold/client` | created in `src/features/connection/ConnectionProvider.tsx`; mutation wrapper planned in `src/lib/stratofold/` |
+| Library | List a path, filter Markdown, folders-first sort, breadcrumbs, refresh, loading/error states | Gateway, storage | `src/features/library/`; [requirements](../requirements/library.md) |
+| Reader | Load a document, render it, restore position, manage transient chrome and progress | Markdown engine, storage | `src/features/reader/`; [module-reader](./module-reader.md); [requirements](../requirements/reader.md) |
+| Markdown engine | Parse GFM, preserve source offsets, render React elements, recognise `==…==` | `unified`, `remark` | `src/lib/markdown/`; [module-markdown](./module-markdown.md) |
 | Highlights | Map selections to source offsets, apply/remove markers, run conditional writes, handle conflicts | Markdown engine, gateway | planned `src/features/highlights/`; [module-highlights](./module-highlights.md) |
-| Local storage | Typed connection/preferences, IndexedDB document cache, reading positions, eviction | Browser APIs | planned `src/lib/storage/` |
+| Local storage | Typed connection/preferences, reading positions, folder scroll, IndexedDB document cache, eviction | Browser APIs | `src/lib/storage/connection.ts`, `progress.ts`, `libraryScroll.ts`; preferences and document cache planned |
 | PWA layer | Manifest, icon set, app-shell precache, base-scoped service worker, SPA navigation fallback; update prompt and install entry planned | Workbox | `vite.config.ts` (VitePWA), `public/icons/`; [requirements](../requirements/pwa.md) |
-| Design system | Tokens, typography, base CSS, focus and motion rules | none | `src/styles/tokens.css`, `src/styles/fonts.css`, `src/styles/base.css`, `src/App.css`; `docs/design.md` |
+| Design system | Tokens, typography, base CSS, controls, focus and motion rules | none | `src/styles/tokens.css`, `src/styles/fonts.css`, `src/styles/base.css`, `src/styles/controls.css`; `docs/design.md` |
+| Preferences | Text size and line-height controls, device persistence, CSS variables | storage | `src/features/preferences/`, `src/lib/storage/preferences.ts` |
 
 ## Other concerns
 
@@ -60,3 +61,6 @@
 | 2026-12-13 | Prompt service-worker registration; no runtime API cache | Silent swaps mix asset versions, and auth-scoped responses must never enter the HTTP cache | autoUpdate, runtime caching for Markdown | active |
 | 2026-12-13 | Copy `index.html` to `404.html` for Pages deep links | GitHub Pages has no SPA rewrite; the copy keeps base-prefixed assets and boots the app | Hash routing, a custom 404 page | active |
 | 2026-12-13 | Playwright uses the installed Chrome channel | Avoids a browser download and matches the local device browser | Bundled Chromium | active |
+| 2026-12-13 | BrowserRouter with a `BASE_URL` basename and query paths | Deep links work on Pages; query encoding avoids reserved-character ambiguity | Hash routing, path segments | active |
+| 2026-12-13 | Verify the token at connect, not on every launch | The connect flow is the security decision; a restored token is validated by its first data request | Background verification on launch | active |
+| 2026-12-13 | Reading preferences are device-wide | Reading comfort is not vault-specific; one setting avoids per-document state | Per-vdir preferences | active |

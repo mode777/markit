@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("boots the shell at the phone viewport", async ({ page }) => {
+test("boots the connect screen at the phone viewport", async ({ page }) => {
   await page.goto("/markit/");
 
   await expect(
-    page.getByRole("heading", { name: /pocket book/i }),
+    page.getByRole("heading", { name: /connect your notes/i }),
   ).toBeVisible();
 
   const widths = await page.evaluate(() => ({
@@ -20,7 +20,7 @@ test("boots a deep link through the 404 document", async ({ page }) => {
 
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole("heading", { name: /pocket book/i }),
+    page.getByRole("heading", { name: /connect your notes/i }),
   ).toBeVisible();
 });
 

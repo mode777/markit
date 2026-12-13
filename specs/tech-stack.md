@@ -2,7 +2,7 @@
 
 ## Stack
 - Language/runtime: TypeScript 5.9 in strict mode; evergreen browsers; Node.js 22+ for local tooling (current machine: 22.9).
-- Frameworks/libraries: React 19.3, Vite 6.4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; React Router, `@stratofold/client`, `unified` + `remark-parse` + `remark-gfm`, and `idb` are planned for later stages.
+- Frameworks/libraries: React 19.3, Vite 6.4, React Router 7, `@stratofold/client` 0.16, `unified` 11 + `remark-parse` 11 + `remark-gfm` 4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; `idb` is planned for M3.
 - Data/storage: Stratofold HTTPS API for documents and writes; localStorage for the connection and preferences; IndexedDB for the document cache.
 - Infrastructure/platform: GitHub Pages project site under `/markit/`, built and deployed by GitHub Actions. No MarkIt server, database, or secret store.
 - Reading type: self-hosted Literata variable font, four Latin/Latin-Ext normal and italic faces copied from `@fontsource-variable/literata` (dev dependency, SIL OFL); system UI font for chrome.
@@ -40,6 +40,13 @@ Available now:
 - Phone-first: verify 390×844 and 320×568; 44×44 px minimum targets.
 - The connection string and token never appear in a URL, query, fragment, log, source file, or built bundle.
 - Route paths live in query parameters (`/read?path=…`) so filenames with reserved characters stay unambiguous.
+- React Router uses a `basename` derived from `import.meta.env.BASE_URL`; app routes are `/connect`, `/browse`, `/read`, and `/settings`.
+- The connection lives in React context and localStorage under `markit.connection.v1`; only `{baseUrl, vdirId, token, vdirName, role, savedAt}` is stored.
+- Data-loading screens key state by the requested path and update state only in async callbacks; do not call `setState` synchronously in an effect (React Compiler lint).
+- Markdown is parsed once per document; the renderer builds React elements and never injects HTML. Highlight rendering ignores escaped markers and requires non-whitespace content.
+- Reading positions are 0–1 ratios keyed by vdir and path in `markit.progress.v1`; folder offsets use `markit.library.scroll.v1` in sessionStorage.
+- Reading preferences are device-wide in `markit.prefs.v1`; the provider applies `--reading-size` and `--reading-leading` to the document root.
+- `history.scrollRestoration` is manual. Explicit navigation must suspend position writes before the route change so a teardown scroll-to-zero cannot overwrite the saved position.
 
 ## Boundaries
 - Always: conditionally write highlights; verify source slices before editing; label cached content; prompt on service-worker updates.

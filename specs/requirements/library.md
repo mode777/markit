@@ -19,7 +19,7 @@ Browse the folders and Markdown documents in the connected vdir.
   Fit: The order is stable across refreshes and locale case differences do not interleave files and folders.
 
 - `LIST-NAVIGATE` — Navigate folders with context.
-  When the reader opens a folder, MarkIt shall show that folder’s entries with a breadcrumb of the path and shall return to the previous listing when navigating back.
+  When the reader opens a folder, MarkIt shall show that folder’s entries with a breadcrumb of the path and shall restore the previous folder scroll offset when navigating back.
   Rationale: A phone reader needs to know where they are and to recover their place.
   Fit: Three levels deep, the breadcrumb names the path; back returns to the same scroll offset.
 
@@ -37,6 +37,16 @@ Browse the folders and Markdown documents in the connected vdir.
   If listing a folder fails, then MarkIt shall show the failure class and a Retry action without a blank screen.
   Rationale: The reader needs to know whether the folder is empty, the server is down, or access was lost.
   Fit: Each failure class renders a distinct message with Retry.
+
+- `LIST-LOADING` — Show a quiet listing state.
+  While a folder is loading, MarkIt shall show a quiet loading indication; when refreshing a loaded folder, it shall keep the current entries visible until the new result arrives.
+  Rationale: A blank flash or disappearing list makes a slow connection feel broken.
+  Fit: First load shows a loading line; a refresh leaves rows visible and marks refresh activity.
+
+- `LIST-REFRESH-CONTROL` — Provide an accessible refresh action.
+  MarkIt shall expose a focusable refresh control in addition to the pull gesture.
+  Rationale: A gesture-only action excludes keyboard and assistive-technology users.
+  Fit: A button with an accessible name refreshes the current folder.
 
 - `LIST-CACHED` — Use a labelled cached listing when offline.
   While the device is offline, MarkIt shall show the most recent successful listing for a visited folder and shall label it as cached.
