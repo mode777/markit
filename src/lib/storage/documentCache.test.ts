@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cacheDocument,
   clearVdirDocuments,
@@ -29,14 +29,22 @@ describe("document cache", () => {
   });
 
   it("evicts the least recently opened document at the cap", async () => {
-    for (let index = 0; index < maxCachedDocuments + 1; index += 1) {
-      await cacheDocument({
-        vdirId: "vdir-1",
-        path: `note-${index}.md`,
-        text: `note ${index}`,
-        version: "v1",
-      });
-      await new Promise((resolve) => setTimeout(resolve, 1));
+    let now = 1_000;
+    const clock = vi
+      .spyOn(Date, "now")
+      .mockImplementation(() => (now += 10));
+
+    try {
+      for (let index = 0; index < maxCachedDocuments + 1; index += 1) {
+        await cacheDocument({
+          vdirId: "vdir-1",
+          path: `note-${index}.md`,
+          text: `note ${index}`,
+          version: "v1",
+        });
+      }
+    } finally {
+      clock.mockRestore();
     }
 
     expect(await readCachedDocument("vdir-1", "note-0.md")).toBeNull();
