@@ -49,8 +49,8 @@ editor-token reading round trip.
 - [x] `==…==` transform: render, escape handling, skip code, marker positions.
 - [x] Selection → source offsets with block-boundary checks and exact-slice
       verification.
-- [x] Selection action bar; disabled state for viewer tokens and multi-block
-      selections.
+- [x] Selection action bar; disabled state for viewer tokens (multi-block
+      refusals were superseded by M2.1 splitting).
 - [x] Write protocol: per-file mutex, `stat` → `read` → splice → `upload`
       with `ifVersion`, cache refresh.
 - [x] Conflict handling: stop, refresh, explain. No force write.
@@ -65,6 +65,18 @@ outside the markers.
 
 **Status:** deployed and owner-verified on a real editor token; persistence,
 conflict, removal, and viewer behavior are covered by automated tests.
+
+### M2.1 — Robust selections
+
+- [x] Split multi-block selections into one highlight per paragraph, heading,
+  list item, and table cell.
+- [x] Merge overlapping, touching, and nested highlights into one mark.
+- [x] Treat an already-highlighted selection as a no-op with an explanation.
+- [x] Align escaped and entity text back to exact source offsets.
+- [x] Re-parse the planned result before upload: visible text unchanged and every
+  marker pair parses at the planned offset.
+- [x] Corpus tests for multi-paragraph, table, list, hard/soft break, escape,
+  entity, CRLF, overlap, and adjacency cases.
 
 ## M3 — Installable and offline
 
@@ -145,7 +157,7 @@ that the file-native model deliberately avoids.
 
 | Risk | Retire in | How |
 | --- | --- | --- |
-| Source-offset mapping is unreliable across Markdown constructs | M1 spike, proven in M2 | Corpus test + exact-slice verification; build the renderer before the highlight UI |
+| Source-offset mapping is unreliable across Markdown constructs | M1 spike, hardened in M2.1 | Corpus test + re-parse verification; build the renderer before the highlight UI |
 | iOS selection endpoints are not where Safari says | M2 | On-device test with the corpus notes |
 | GitHub Pages deep links 404 | M0 | 404.html fallback and a refresh test |
 | Service worker strands users on an old bundle | M3 | Prompted update, no silent `skipWaiting` |

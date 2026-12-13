@@ -1,5 +1,9 @@
 import { StratofoldClient, StratofoldError } from "@stratofold/client";
-import type { SourceRange } from "./selection";
+import {
+  applyHighlightPlan,
+  planHighlight,
+  type SourceRange,
+} from "./plan";
 
 export type HighlightWriteErrorKind =
   | "offline"
@@ -89,26 +93,6 @@ async function withFileLock<T>(
   }
 }
 
-function assertRange(source: string, range: SourceRange): void {
-  if (
-    !Number.isInteger(range.start) ||
-    !Number.isInteger(range.end) ||
-    range.start < 0 ||
-    range.end > source.length ||
-    range.start >= range.end
-  ) {
-    throw new HighlightWriteError("verify");
-  }
-}
-
-export function insertMarkers(source: string, range: SourceRange): string {
-  assertRange(source, range);
-  return `${source.slice(0, range.start)}==${source.slice(
-    range.start,
-    range.end,
-  )}==${source.slice(range.end)}`;
-}
-
 export function removeMarkers(
   source: string,
   markerStart: number,
@@ -151,6 +135,8 @@ async function mutateFile(
       }
 
       const next = transform(fresh);
+      if (next === fresh) return fresh;
+
       await client.upload(
         path,
         new Blob([next], { type: "text/markdown;charset=utf-8" }),
@@ -163,15 +149,16 @@ async function mutateFile(
   });
 }
 
-export async function createHighlight(
+export async function createHighlights(
   client: StratofoldClient,
   path: string,
-  range: SourceRange,
+  ranges: SourceRange[],
   baseSource: string,
 ): Promise<string> {
   return mutateFile(client, path, baseSource, (fresh) => {
-    assertRange(fresh, range);
-    return insertMarkers(fresh, range);
+    const plan = planHighlight(fresh, ranges);
+    if (plan.kind === "unchanged") return fresh;
+    return applyHighlightPlan(fresh, plan);
   });
 }
 

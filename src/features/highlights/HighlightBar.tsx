@@ -26,13 +26,16 @@ export function HighlightBar({
   onHighlight,
   onCopy,
 }: HighlightBarProps) {
+  const alreadyHighlighted = mapping.ok && mapping.plan.kind === "unchanged";
   const message = error
     ? error
     : !online
       ? "Highlights need a connection."
       : !mapping.ok
         ? selectionReasonMessage(mapping.reason)
-        : null;
+        : alreadyHighlighted
+          ? selectionReasonMessage("overlap")
+          : null;
 
   return (
     <div
@@ -54,7 +57,7 @@ export function HighlightBar({
             type="button"
             className="button button--primary selection-bar__primary"
             onClick={onHighlight}
-            disabled={!mapping.ok || !online || saving}
+            disabled={!mapping.ok || alreadyHighlighted || !online || saving}
           >
             {saving ? "Saving…" : "Highlight"}
           </button>

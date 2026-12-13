@@ -90,9 +90,12 @@ relevant, **Retry**.
 1. Long-press selects text using the platform selection UI.
 2. A compact action bar appears above the selection: **Highlight**, **Copy**.
 3. **Highlight** maps the selection to exact source offsets, trims surrounding
-   whitespace, and refuses multi-block selections (with a gentle explanation)
-   rather than producing broken Markdown.
-4. MarkIt inserts `==` and `==` around the range and uploads with `ifVersion`.
+   whitespace, and writes one highlight per block. A selection over several
+   paragraphs, list items, or table cells becomes several marks rather than one
+   spanning construct.
+4. MarkIt places `==` markers around each range and uploads with `ifVersion`.
+   A selection that overlaps or touches an existing highlight merges into one;
+   selecting text that is already fully highlighted does nothing.
 5. Success is silent apart from the highlight appearing. Failure keeps the
    selection and explains: read-only token, offline, file changed, server error.
 6. Tapping an existing highlight opens a small **Remove highlight** action.
@@ -140,8 +143,6 @@ note.
   any script on the origin can read it. Mitigation: no third-party code, strict
   CSP, and an explicit note on the connect screen. Revisit only if the threat
   model changes.
-- **Highlight across blocks.** v1 rejects it. A later version can split a
-  selection into per-block highlights.
 - **Title inference.** Reading the first heading requires fetching every file.
   v1 uses filenames in the library and shows the real title after opening;
   optional probing can be added if it stays cheap.

@@ -64,6 +64,47 @@ async function selectPhrase(
   }, phrase);
 }
 
+async function selectAcross(
+  page: import("@playwright/test").Page,
+  startNeedle: string,
+  endNeedle: string,
+) {
+  await page.evaluate(
+    ([startNeedle, endNeedle]) => {
+      const article = document.querySelector(".reader__article");
+      if (!article) throw new Error("article missing");
+      const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      let node = walker.nextNode();
+      while (node) {
+        texts.push(node as Text);
+        node = walker.nextNode();
+      }
+
+      const startNode = texts.find((text) =>
+        text.data.includes(startNeedle),
+      );
+      const endNode = texts.find((text) => text.data.includes(endNeedle));
+      if (!startNode || !endNode) throw new Error("selection text missing");
+
+      const range = document.createRange();
+      range.setStart(
+        startNode,
+        startNode.data.indexOf(startNeedle),
+      );
+      range.setEnd(
+        endNode,
+        endNode.data.indexOf(endNeedle) + endNeedle.length,
+      );
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    },
+    [startNeedle, endNeedle],
+  );
+}
+
 test.beforeEach(() => {
   resetFixtures();
 });
@@ -90,6 +131,38 @@ test("creates a highlight and persists it", async ({ page }) => {
   await expect(
     page.locator("mark").filter({ hasText: "short note" }),
   ).toBeVisible();
+});
+
+test("splits a multi-block selection and merges an existing mark", async ({
+  page,
+}) => {
+  const slowWebPath = "Essays/The Slow Web.md";
+
+  await seedConnection(page, "editor");
+  await mockListing(page);
+  await mockRead(page);
+  await mockWrite(page);
+  await page.goto("/markit/read?path=Essays%2FThe%20Slow%20Web.md");
+  await expect(
+    page.getByRole("heading", { name: "The Slow Web" }),
+  ).toBeVisible();
+
+  await selectAcross(page, "We confuse", "borrowed");
+  await expect(page.getByRole("button", { name: "Highlight" })).toBeVisible();
+  await page.getByRole("button", { name: "Highlight" }).click();
+
+  await expect
+    .poll(() => documents[slowWebPath])
+    .toContain(
+      "==We confuse the speed of the feed with the speed of thought.==",
+    );
+  await expect
+    .poll(() => documents[slowWebPath])
+    .toContain(
+      "==Attention is the only currency that cannot be borrowed==.",
+    );
+  expect(documents[slowWebPath]).not.toContain("==Attention==");
+  await expect(page.locator("mark")).toHaveCount(2);
 });
 
 test("refuses a concurrent edit without writing", async ({ page }) => {

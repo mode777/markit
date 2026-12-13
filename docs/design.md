@@ -193,8 +193,11 @@ mobile browser toolbar:
 
 - Height 48 px, paper-raised, hairline border, one soft shadow.
 - `Highlight` is the primary; it is hidden for viewer tokens.
-- Multi-block selection: `Highlight` is disabled with the line “Select within one
-  paragraph.” No error dialog.
+- Multi-block selection: each block (paragraph, heading, list item, table cell)
+  gets its own highlight. No error dialog.
+- Overlapping an existing highlight expands and merges it. If the whole
+  selection is already highlighted, `Highlight` is disabled with the line “That
+  text is already highlighted.”
 - After a write, the bar dismisses and the marker settles in with a 120 ms fade.
 
 ### Highlight

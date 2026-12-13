@@ -144,15 +144,26 @@ Decisions:
 
 1. Read `window.getSelection()`; reject collapsed selections and selections
    outside the article.
-2. Resolve each endpoint to a text node and the nearest annotated ancestor.
-3. Compute `sourceOffset = data-src-start + offsetWithinRun`.
-4. Trim leading/trailing whitespace from the range.
-5. Reject if the range crosses a block boundary, lands inside `pre`/`code`, or
-   already intersects an existing highlight.
-6. **Verify** that the source slice equals the selected visible text after
-   normalising Markdown whitespace. If it does not, refuse the write rather than
-   guess. This is the guard against mapping bugs producing corrupt files.
-7. Apply insertion from the end backwards: insert `==` at end, then at start.
+2. Walk the selected text nodes. Each endpoint resolves to an annotated run; the
+   offset within the run is translated through an alignment map that accounts
+   for backslash escapes and character references, so the source range covers
+   the same visible characters.
+3. Trim surrounding whitespace from each block's range.
+4. Split the selection at block boundaries (`p`, heading, list item, table cell,
+   blockquote). A selection over several paragraphs or table cells becomes one
+   range per block. Reject a selection that touches `code`, an image, or
+   unannotated visible text such as a footnote reference.
+5. **Verify** the whole plan when the reader commits: apply it to the source and
+   reparse. The visible text must be byte-for-byte unchanged and every inserted
+   marker pair must parse back as a highlight at exactly the planned offset. On
+   failure, refuse the write rather than guess. Selection mapping itself reads
+   existing spans from the rendered marks, so a long note is only parsed when a
+   highlight is actually written. This is the guard against mapping bugs
+   producing corrupt files.
+6. Expand every range over any highlight it overlaps or touches, remove those
+   marker pairs, and insert one `==` pair around the combined content. A
+   selection inside an existing highlight is a no-op; a selection that extends
+   one merges them.
 
 The verify step is deliberately conservative. A refused highlight is a small
 disappointment; a corrupted note is a data-loss incident.
@@ -173,6 +184,9 @@ release mutex
 
 - The upload body is a `Blob` with `text/markdown; charset=utf-8`. Line endings
   and all unrelated bytes are preserved because `nextText` is a string splice.
+- A write may contain several block ranges and may remove existing marker pairs
+  when highlights merge. Groups are rewritten in source order in one pass, so no
+  recorded offset is shifted by an earlier edit.
 - `ifVersion` makes the write conditional. If the file changed since `stat`, the
   server rejects with `kind === "conflict"`. MarkIt then stops, refreshes the
   document, and tells the user it changed elsewhere. It never force-writes.

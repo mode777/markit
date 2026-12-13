@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { splitHighlights } from "./highlight";
 import type { MarkdownDocument, MarkdownNode } from "./types";
 import "./markdown.css";
 
@@ -28,36 +27,10 @@ function classifyLink(url: string): "external" | "internal" | "fragment" | "unsa
 }
 
 function TextRun({ node }: { node: MarkdownNode }) {
-  const value = node.value ?? "";
-  const base = startOffset(node);
-  const segments = splitHighlights(value, base);
-
   return (
-    <>
-      {segments.map((segment) =>
-        segment.kind === "highlight" ? (
-          <mark
-            key={`hl-${segment.markerStart}`}
-            data-src-start={segment.start}
-            data-src-end={segment.end}
-            data-hl-start={segment.markerStart}
-            data-hl-end={segment.markerEnd}
-            data-hl-content-start={segment.contentStart}
-            data-hl-content-end={segment.contentEnd}
-          >
-            {segment.value}
-          </mark>
-        ) : (
-          <span
-            key={`text-${segment.start}`}
-            data-src-start={segment.start}
-            data-src-end={segment.end}
-          >
-            {segment.value}
-          </span>
-        ),
-      )}
-    </>
+    <span data-src-start={startOffset(node)} data-src-end={endOffset(node)}>
+      {node.value ?? ""}
+    </span>
   );
 }
 

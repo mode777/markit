@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Markdown } from "./Markdown";
 import { parseMarkdown } from "./parse";
+import { renderedText } from "./text";
 
 const source = `# Reading
 
@@ -69,6 +70,23 @@ describe("Markdown", () => {
       const end = Number(run.getAttribute("data-src-end"));
       expect(source.slice(start, end)).toBe(run.textContent);
     }
+  });
+
+  it("annotates escaped and entity text with the whole source run", () => {
+    const escaped = "A \\*literal\\* &amp; more.";
+    const { container } = render(
+      <Markdown document={parseMarkdown(escaped)} />,
+    );
+    const run = container.querySelector("span[data-src-start]");
+    if (!run) throw new Error("run missing");
+
+    const start = Number(run.getAttribute("data-src-start"));
+    const end = Number(run.getAttribute("data-src-end"));
+    const raw = escaped.slice(start, end);
+
+    expect(raw).toBe(escaped);
+    expect(run.textContent).toBe("A *literal* & more.");
+    expect(renderedText(parseMarkdown(raw).root)).toBe(run.textContent);
   });
 
   it("renders highlights and skips inline code", () => {

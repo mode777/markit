@@ -38,12 +38,13 @@ import {
   type SelectionMapping,
 } from "../highlights/selection";
 import {
-  createHighlight,
+  createHighlights,
   deleteHighlight,
   highlightWriteMessage,
   HighlightWriteError,
   removeMarkers,
 } from "../highlights/write";
+import { applyHighlightPlan } from "../highlights/plan";
 import "./ReaderScreen.css";
 
 type ReaderState = {
@@ -351,7 +352,9 @@ export function ReaderScreen() {
     if (
       !client ||
       !selectionMapping?.ok ||
+      selectionMapping.plan.kind === "unchanged" ||
       !markdownDocument ||
+      selectionMapping.source !== markdownDocument.source ||
       saving ||
       !online
     ) {
@@ -359,13 +362,17 @@ export function ReaderScreen() {
     }
 
     const baseSource = markdownDocument.source;
-    const range = selectionMapping.range;
-    const optimistic = parseMarkdown(
-      `${baseSource.slice(0, range.start)}==${baseSource.slice(
-        range.start,
-        range.end,
-      )}==${baseSource.slice(range.end)}`,
-    );
+    const ranges = selectionMapping.ranges;
+    let optimisticSource: string;
+    try {
+      optimisticSource = applyHighlightPlan(
+        baseSource,
+        selectionMapping.plan,
+      );
+    } catch {
+      setBarError({ message: highlightWriteMessage("verify") });
+      return;
+    }
 
     setSaving(true);
     setBarError(null);
@@ -373,12 +380,12 @@ export function ReaderScreen() {
       path,
       status: "ready",
       cached: false,
-      document: optimistic,
+      document: parseMarkdown(optimisticSource),
       error: null,
     });
 
     try {
-      const nextSource = await createHighlight(client, path, range, baseSource);
+      const nextSource = await createHighlights(client, path, ranges, baseSource);
       setState({
         path,
         status: "ready",

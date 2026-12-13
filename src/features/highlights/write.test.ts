@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StratofoldError, type StratofoldClient } from "@stratofold/client";
+import { applyHighlightRanges } from "./plan";
 import {
-  createHighlight,
+  createHighlights,
   deleteHighlight,
   HighlightWriteError,
-  insertMarkers,
   removeMarkers,
 } from "./write";
 
@@ -38,7 +38,7 @@ describe("highlight writes", () => {
   });
 
   it("inserts only the marker pair", () => {
-    expect(insertMarkers("Hello world", { start: 6, end: 11 })).toBe(
+    expect(applyHighlightRanges("Hello world", [{ start: 6, end: 11 }])).toBe(
       "Hello ==world==",
     );
   });
@@ -46,25 +46,29 @@ describe("highlight writes", () => {
   it("preserves CRLF and a missing trailing newline", () => {
     const source = "first\r\nsecond";
     const range = { start: source.indexOf("second"), end: source.length };
-    expect(insertMarkers(source, range)).toBe("first\r\n==second==");
+    expect(applyHighlightRanges(source, [range])).toBe("first\r\n==second==");
   });
 
   it("uses UTF-16 offsets for emoji and accents", () => {
     const source = "Hi 😀 café";
     const emojiStart = source.indexOf("😀");
-    expect(insertMarkers(source, { start: emojiStart, end: emojiStart + 2 })).toBe(
-      "Hi ==😀== café",
-    );
+    expect(
+      applyHighlightRanges(source, [
+        { start: emojiStart, end: emojiStart + 2 },
+      ]),
+    ).toBe("Hi ==😀== café");
     const accentStart = source.indexOf("café");
     expect(
-      insertMarkers(source, { start: accentStart, end: accentStart + 4 }),
+      applyHighlightRanges(source, [
+        { start: accentStart, end: accentStart + 4 },
+      ]),
     ).toBe("Hi 😀 ==café==");
   });
 
   it("does not touch bytes outside the range", () => {
     const source = "a \\==literal== b";
     const b = source.lastIndexOf("b");
-    expect(insertMarkers(source, { start: b, end: b + 1 })).toBe(
+    expect(applyHighlightRanges(source, [{ start: b, end: b + 1 }])).toBe(
       "a \\==literal== ==b==",
     );
   });
@@ -75,10 +79,10 @@ describe("highlight writes", () => {
 
   it("creates a highlight with a conditional upload", async () => {
     const { client, upload } = fakeClient();
-    const result = await createHighlight(
+    const result = await createHighlights(
       client,
       "note.md",
-      { start: 6, end: 11 },
+      [{ start: 6, end: 11 }],
       "Hello world",
     );
 
@@ -94,11 +98,66 @@ describe("highlight writes", () => {
     expect(body).toBeInstanceOf(Blob);
   });
 
+  it("writes several block ranges in one upload", async () => {
+    const source = "One.\n\nTwo.";
+    const { client, upload } = fakeClient(source);
+    const result = await createHighlights(
+      client,
+      "note.md",
+      [
+        { start: 0, end: 4 },
+        { start: 6, end: 10 },
+      ],
+      source,
+    );
+
+    expect(result).toBe("==One.==\n\n==Two.==");
+    expect(upload).toHaveBeenCalledTimes(1);
+  });
+
+  it("merges an overlapping range in one upload", async () => {
+    const source = "A ==marked== word";
+    const { client, upload } = fakeClient(source);
+    const result = await createHighlights(
+      client,
+      "note.md",
+      [{ start: 7, end: 17 }],
+      source,
+    );
+
+    expect(result).toBe("A ==marked word==");
+    expect(upload).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips the upload when the selection is already highlighted", async () => {
+    const source = "A ==marked== word";
+    const { client, upload } = fakeClient(source);
+    const result = await createHighlights(
+      client,
+      "note.md",
+      [{ start: 4, end: 7 }],
+      source,
+    );
+
+    expect(result).toBe(source);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("refuses a range that would not parse without uploading", async () => {
+    const source = "a\\*b";
+    const { client, upload } = fakeClient(source);
+
+    await expect(
+      createHighlights(client, "note.md", [{ start: 1, end: 3 }], source),
+    ).rejects.toMatchObject({ kind: "verify" });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
   it("refuses a stale source without uploading", async () => {
     const { client, upload } = fakeClient("Changed world");
 
     await expect(
-      createHighlight(client, "note.md", { start: 6, end: 11 }, "Hello world"),
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
     ).rejects.toMatchObject({ kind: "stale" });
     expect(upload).not.toHaveBeenCalled();
   });
@@ -108,7 +167,7 @@ describe("highlight writes", () => {
     upload.mockRejectedValueOnce(new StratofoldError("conflict", 412, "changed"));
 
     await expect(
-      createHighlight(client, "note.md", { start: 6, end: 11 }, "Hello world"),
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
     ).rejects.toMatchObject({ kind: "conflict" });
   });
 
@@ -117,7 +176,7 @@ describe("highlight writes", () => {
     stat.mockRejectedValueOnce(new StratofoldError("unauthorized", 401, "expired"));
 
     await expect(
-      createHighlight(client, "note.md", { start: 6, end: 11 }, "Hello world"),
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
     ).rejects.toMatchObject({ kind: "unauthorized" });
   });
 
@@ -129,7 +188,7 @@ describe("highlight writes", () => {
     const { client, stat } = fakeClient();
 
     await expect(
-      createHighlight(client, "note.md", { start: 6, end: 11 }, "Hello world"),
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
     ).rejects.toBeInstanceOf(HighlightWriteError);
     expect(stat).not.toHaveBeenCalled();
   });
@@ -163,8 +222,8 @@ describe("highlight writes", () => {
     } as unknown as StratofoldClient;
 
     await Promise.all([
-      createHighlight(client, "note.md", { start: 0, end: 5 }, "Hello world"),
-      createHighlight(client, "note.md", { start: 6, end: 11 }, "Hello world"),
+      createHighlights(client, "note.md", [{ start: 0, end: 5 }], "Hello world"),
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
     ]);
 
     expect(events).toEqual(["read-1", "upload-1", "read-2", "upload-2"]);

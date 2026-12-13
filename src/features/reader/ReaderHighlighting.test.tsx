@@ -31,6 +31,45 @@ function selectWords(container: HTMLElement) {
   document.dispatchEvent(new Event("selectionchange"));
 }
 
+function readBlob(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+}
+
+function selectAcross(
+  container: HTMLElement,
+  startNeedle: string,
+  endNeedle: string,
+) {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  let current = walker.nextNode();
+  while (current) {
+    texts.push(current as Text);
+    current = walker.nextNode();
+  }
+
+  const startNode = texts.find((node) => node.data.includes(startNeedle));
+  const endNode = texts.find((node) => node.data.includes(endNeedle));
+  if (!startNode || !endNode) throw new Error("selection text missing");
+
+  const range = document.createRange();
+  range.setStart(startNode, startNode.data.indexOf(startNeedle));
+  range.setEnd(
+    endNode,
+    endNode.data.indexOf(endNeedle) + endNeedle.length,
+  );
+
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  document.dispatchEvent(new Event("selectionchange"));
+}
+
 function renderReader(
   role: "viewer" | "editor" = "editor",
   initialSource = source,
@@ -134,5 +173,59 @@ describe("Reader highlighting", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
     expect(container.querySelector("mark")).toBeNull();
+  });
+
+  it("splits a multi-paragraph selection into per-block highlights", async () => {
+    const source = "# Note\n\nSome words to mark.\n\nAnother line.";
+    const { container, upload } = renderReader("editor", source);
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectAcross(container, "words", "Another");
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Highlight" }));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const call = upload.mock.calls[0] as unknown as [string, Blob, unknown];
+    expect(await readBlob(call[1])).toBe(
+      "# Note\n\nSome ==words to mark.==\n\n==Another== line.",
+    );
+  });
+
+  it("merges a selection that overlaps an existing highlight", async () => {
+    const source = "# Note\n\nSome ==words== to mark.";
+    const { container, upload } = renderReader("editor", source);
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectAcross(container, "words", "mark");
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Highlight" }));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const call = upload.mock.calls[0] as unknown as [string, Blob, unknown];
+    expect(await readBlob(call[1])).toBe("# Note\n\nSome ==words to mark==.");
+  });
+
+  it("disables Highlight when the selection is already highlighted", async () => {
+    const source = "# Note\n\nSome ==words== to mark.";
+    const { container, upload } = renderReader("editor", source);
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectWords(container);
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeDisabled();
+    });
+
+    expect(screen.getByText(/already highlighted/i)).toBeInTheDocument();
+    expect(upload).not.toHaveBeenCalled();
   });
 });

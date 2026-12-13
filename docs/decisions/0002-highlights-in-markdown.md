@@ -29,8 +29,9 @@ annotation database.
 - The app must map rendered selections back to source offsets and must edit the
   original text without re-serializing it. This is the riskiest component and
   gets the most tests.
-- Highlight styling is limited to what the format can express. Colours, notes,
-  and overlapping ranges are not available in v1.
+- Highlight styling is limited to what the format can express. Colours and notes
+  are not available in v1. Selections that overlap an existing mark are merged
+  into one range instead of producing nested markers.
 
 ## Rejected alternatives
 
