@@ -32,7 +32,7 @@ export function InstallSection() {
         </>
       ) : isIos ? (
         <p className="hint">
-          Open this page in Safari, tap Share, then choose Add to Home Screen.
+          Open this page in Safari or Chrome, tap Share, then choose Add to Home Screen.
         </p>
       ) : (
         <p className="hint">

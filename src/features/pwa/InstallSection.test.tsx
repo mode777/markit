@@ -50,7 +50,7 @@ describe("install entry", () => {
     renderInstall();
 
     expect(
-      screen.getByText(/Open this page in Safari, tap Share/i),
+      screen.getByText(/Safari or Chrome.*Add to Home Screen/i),
     ).toBeInTheDocument();
   });
 
