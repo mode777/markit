@@ -164,6 +164,21 @@ It stays on this device.
 - Reading position restores to the same block, not just the same scroll ratio.
 - Content scrolls under the status bar; no separate coloured strip.
 
+### Images (post-v1)
+
+- Images sit in the text column at full width, with no radius, border, or
+  shadow; 12 px above and below. Never crop.
+- Preserve the intrinsic ratio and reserve the space while loading, so the
+  paragraph below does not jump.
+- Night theme does not invert or recolour images; it only dims a pure-white
+  image slightly if that proves necessary for comfort.
+- A failed image leaves a neutral paper block with its alt text in `ink-faint`;
+  never a broken-image icon.
+- Tapping opens a full-screen viewer on the paper background with pinch zoom
+  and a 44 px close target. Closing restores the same scroll position.
+- Alt text is always preserved for assistive technology; decorative images use
+  empty alt.
+
 ### Selection action
 
 When text is selected, a compact bar rises above the selection or docks above

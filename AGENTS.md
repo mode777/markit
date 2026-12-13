@@ -17,6 +17,21 @@ system, hosted on GitHub Pages.
 When product behaviour changes, update the relevant doc in the same change.
 Design decisions that are expensive to reverse get an ADR in `docs/decisions/`.
 
+## Nanospec docs
+
+Read project, tech stack and memory first; read other specs only when relevant.
+Baseline specs are updated only through `nsx-init`, `nsx-explore` and `nsx-sync`;
+`nsx-retro` may update `memory.md` only.
+
+- [Project](specs/project.md)
+- [Tech stack](specs/tech-stack.md)
+- [Memory](specs/memory.md)
+- [Requirements](specs/requirements/)
+- [System architecture](specs/architecture/system.md)
+- [Module architecture](specs/architecture/)
+- [Active changes](changes/)
+- [Archived changes](changes/archive/)
+
 ## Status
 
 M0 bootstrap only. **No application code exists yet.** Do not add features

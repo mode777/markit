@@ -7,8 +7,8 @@ before the offline layer. Each milestone ends with something usable on a phone.
 
 - [x] Create the GitHub repository and link the Pages URL.
 - [x] Settle product, architecture, design, and the working agreement.
-- [ ] Scaffold Vite + React + TypeScript with strict settings and a `/markit/`
-      base path.
+- [ ] Scaffold Vite + React + TypeScript with strict settings, `"license":
+      "MIT"`, and a `/markit/` base path.
 - [ ] Add linting, formatting, unit-test runner, and the production build gate.
 - [ ] Add `vite-plugin-pwa`, manifest, placeholder icons, and the Pages workflow
       (build → secret scan → artifact → deploy).
@@ -83,11 +83,46 @@ full app restart; a new deploy prompts instead of silently swapping assets.
 - [ ] VoiceOver pass; focus order; contrast audit; 200% text scaling.
 - [ ] Error-state audit for every Stratofold failure kind.
 - [ ] Large-document profiling; move parsing off the main thread if needed.
-- [ ] Image support via `temporaryUrl` if it stays simple and fast.
 - [ ] Lighthouse performance ≥ 90 on mobile; accessibility ≥ 95.
 
 **Exit:** the app feels finished on an iPhone and a mid-range Android device,
 with no known data-loss or accessibility blockers.
+
+## M5 — Inline images (post-v1)
+
+Images that live beside the note in the same vdir, resolved to short-lived
+links so the bearer token never enters a URL.
+
+- [ ] Record an ADR for link lifetime, in-memory caching, and offline behaviour
+      before implementation.
+- [ ] Resolve Markdown image sources relative to the document; reject remote
+      URLs, absolute filesystem paths, and paths that escape the vdir.
+- [ ] Mint a `temporaryUrl` per image lazily, only as it approaches the
+      viewport; cap concurrent mints.
+- [ ] Render `<img>` with `alt`, `loading="lazy"`, `decoding="async"`, and an
+      aspect ratio where the file declares one, to avoid layout shift.
+- [ ] Keep `{ url, expiresAt }` in memory per image; re-mint on expiry or an
+      unauthorized response and retry once. Never persist a minted URL beyond
+      its lifetime.
+- [ ] Show a quiet loading block and a neutral failure block; never a broken
+      image icon.
+- [ ] Tap an image for a full-screen viewer with pinch zoom; closing returns to
+      the same scroll position.
+- [ ] Keep remote images disabled; the renderer and CSP both reject them.
+- [ ] Offline: show the image placeholder with a one-line explanation. Offline
+      image caching is out of the first image release.
+- [ ] Preserve alt text; decorative images use empty alt; the viewer traps
+      focus and restores it on close.
+- [ ] Tests: relative path resolution, path-escape rejection, expiry and
+      re-mint, concurrent mints, failure fallback, and no token in any image URL.
+
+**Exit:** a note with local PNG, JPEG, WebP, and SVG images reads naturally on a
+phone; every image request carries a `/s/` link rather than the bearer token;
+an expired link is re-minted without a visible reload; no image path can escape
+the vdir.
+
+**Out of scope:** remote images, video/audio embeds, image upload, caption
+editing, and offline image cache.
 
 ## After v1
 
@@ -103,6 +138,7 @@ that the file-native model deliberately avoids.
 | iOS selection endpoints are not where Safari says | M2 | On-device test with the corpus notes |
 | GitHub Pages deep links 404 | M0 | 404.html fallback and a refresh test |
 | Service worker strands users on an old bundle | M3 | Prompted update, no silent `skipWaiting` |
+| Temporary image links expire during a long read | M5 | Re-mint on expiry or an unauthorized response; test a forced expiry |
 | Token storage is unacceptable to the user | M1 review | Disclose clearly; revisit a device passphrase if needed |
 | The reading view feels like a web page | M1 design review | Compare side by side with a Kindle/iBooks page at 390 px |
 

@@ -119,7 +119,7 @@ note.
 | GFM reading view | Table of contents sheet | Note creation/deletion |
 | Selection → `==highlight==` | Bookmarks and reading stats | Annotation comments |
 | Remove highlight | Offline highlight queue | Sync engine / conflict merge UI |
-| Typography + theme settings | Inline images (vdir-local) | Mobile app stores |
+| Typography + theme settings | Inline images from the same vdir (M5) | Mobile app stores |
 | PWA install + app-shell cache | Share a document link | Telemetry |
 | Recent-document offline cache | | |
 | Reading position memory | | |
@@ -145,5 +145,7 @@ note.
 - **Title inference.** Reading the first heading requires fetching every file.
   v1 uses filenames in the library and shows the real title after opening;
   optional probing can be added if it stays cheap.
-- **Images.** `temporaryUrl` works but mints a URL per image and expires in 24h.
-  Deferred until the reader is otherwise complete.
+- **Images.** Planned as M5 in [`plan.md`](./plan.md): images in the same vdir
+  are resolved through `temporaryUrl`, never a token-bearing URL. Open: whether
+  to cache images for offline reading, and how to handle 24-hour link expiry in
+  a very long reading session. Remote images stay out of scope.

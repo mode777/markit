@@ -26,6 +26,9 @@ product, architecture, design language, and delivery plan are settled in
 
 The app will be published at <https://mode777.github.io/markit/>.
 
+v1 renders a placeholder for inline images. Images from the same vdir are on the
+post-v1 roadmap as milestone M5 in [`docs/plan.md`](./docs/plan.md).
+
 ## Documentation
 
 | Document | What it answers |
@@ -34,6 +37,8 @@ The app will be published at <https://mode777.github.io/markit/>.
 | [Architecture](./docs/architecture.md) | How a static PWA browses and edits a Stratofold vdir safely |
 | [Design](./docs/design.md) | The reading experience, typography, colour, and interaction rules |
 | [Plan](./docs/plan.md) | Milestones, exit criteria, and open risks |
+| [Spec baseline](./specs/project.md) | NanoSpec project baseline, requirements, and architecture |
+| [Changes](./changes/) | Planned deltas and their progress |
 | [Decisions](./docs/decisions/) | Why the static, file-native approach was chosen |
 
 ## The two-minute version
@@ -60,4 +65,4 @@ the M0 scaffold; see [`AGENTS.md`](./AGENTS.md) for the working agreement.
 
 ## License
 
-Not yet chosen. Do not assume a license until one is added.
+MIT — see [`LICENSE`](./LICENSE).

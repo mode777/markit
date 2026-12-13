@@ -90,6 +90,27 @@ Listing is online-first: `list(path)` on open and on pull-to-refresh. The last
 successful listing per folder may be cached for instant back-navigation, but it
 must be labelled stale when shown offline.
 
+## Inline images (post-v1, M5)
+
+v1 renders a placeholder instead of an image. The planned path keeps the same
+trust rule: the bearer token never appears in an image URL.
+
+- Resolve relative Markdown image sources against the document path; reject
+  remote URLs, absolute filesystem paths, and traversal outside the vdir.
+- Mint `temporaryUrl(path)` lazily as an image approaches the viewport. It
+  returns a session-free `/s/` link with a 24-hour expiry, so native `<img>`
+  works without a header.
+- Keep `{ url, expiresAt }` in memory only. Re-mint on expiry or an
+  unauthorized response and retry once; never persist a minted URL past its
+  lifetime.
+- Render `<img>` with `alt`, `loading="lazy"`, `decoding="async"`, and a
+  reserved aspect ratio where known.
+- Show a quiet loading block and a neutral failure block, never a broken-image
+  icon.
+- Offline: show the placeholder with a one-line explanation. Image caching is
+  out of the first image release.
+- Remote images remain blocked by the renderer and CSP. There is no proxy.
+
 ## Markdown pipeline
 
 The source must be mapped back to exact offsets so a highlight can be written
@@ -274,6 +295,7 @@ Anything else needs a stated reason and a bundle-size delta.
 | iOS selection APIs behave differently | Test on device each milestone; conservative rejection |
 | Stale service worker serves mixed assets | Prompted updates; skipWaiting only on user action |
 | Token leaks via third-party code | No third-party runtime, CSP, secret scan in CI |
+| Temporary image links expire during a long read | M5: re-mint on expiry or an unauthorized response; keep links in memory only |
 | Large Markdown stalls the phone | Parse off the main thread if profiling shows >100 ms; cap render size with a “large note” state |
 | Stratofold client contract drifts | Pin a version; contract test against a fixture; follow upstream ADRs |
 | Offline cache serves content the user believes is current | Label cached documents; revalidate when online |
