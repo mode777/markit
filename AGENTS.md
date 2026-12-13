@@ -34,10 +34,10 @@ Baseline specs are updated only through `nsx-init`, `nsx-explore` and `nsx-sync`
 
 ## Status
 
-M0 is deployed at <https://mode777.github.io/markit/>. M1 (connection, library,
-reader, reading position, and type preferences) is implemented and locally
-verified with automated fixtures; the real-vdir acceptance is pending a test
-editor token. Highlights are M2. A push to `main` runs the workflow and deploys.
+M1 (connection, library, reader, reading position, and type preferences) is
+deployed at <https://mode777.github.io/markit/> and verified with automated
+fixtures; the real-vdir acceptance is pending a test editor token. Highlights
+are M2. A push to `main` runs the workflow and deploys.
 
 ## Stack (settled)
 

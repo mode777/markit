@@ -41,8 +41,8 @@ folders, open a GFM note (headings, lists, quote, code, table), read it
 comfortably, leave, and return to the same position. A viewer token hides writing
 affordances. No console errors, no layout overflow at 320 px.
 
-**Status:** implementation and the automated fixture gate are complete. The
-real-vdir half of this exit check needs a test editor token supplied out-of-band.
+**Status:** deployed and the automated fixture gate is green. The real-vdir
+half of this exit check needs a test editor token supplied out-of-band.
 
 ## M2 — Highlights
 

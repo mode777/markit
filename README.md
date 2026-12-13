@@ -19,14 +19,12 @@ back into the Markdown file through Stratofold.
 
 ## Status
 
-M1 is implemented and locally verified: connection setup, folder browsing,
-GFM reading, reading-position memory, and persisted text-size/line-height
-controls. The automated gate passes with fixtures; a real Stratofold vdir
-acceptance is still pending a test editor token.
+M1 is deployed at <https://mode777.github.io/markit/>: connection setup, folder
+browsing, GFM reading, reading-position memory, and persisted text-size/
+line-height controls. The automated gate passes with fixtures; a real
+Stratofold vdir acceptance is still pending a test editor token.
 
-The live site is the deployed M0 shell at
-<https://mode777.github.io/markit/>. A push to `main` runs the Pages workflow and
-deploys the current M1 build.
+A push to `main` runs the Pages workflow and redeploys the current build.
 
 v1 renders a placeholder for inline images. Images from the same vdir are on the
 post-v1 roadmap as milestone M5 in [`docs/plan.md`](./docs/plan.md).
