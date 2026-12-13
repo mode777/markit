@@ -92,7 +92,9 @@ relevant, **Retry**.
 3. **Highlight** maps the selection to exact source offsets, trims surrounding
    whitespace, and writes one highlight per block. A selection over several
    paragraphs, list items, or table cells becomes several marks rather than one
-   spanning construct.
+   spanning construct. If a range starts or ends inside bold, emphasis, or a
+   link, it is split at that boundary so the markers never land inside Markdown
+   syntax.
 4. MarkIt places `==` markers around each range and uploads with `ifVersion`.
    A selection that overlaps or touches an existing highlight merges into one;
    selecting text that is already fully highlighted does nothing.

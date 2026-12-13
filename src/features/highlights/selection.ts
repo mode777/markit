@@ -215,6 +215,23 @@ function isInsideImage(node: Text): boolean {
   return Boolean(node.parentElement?.closest(".md-image,img"));
 }
 
+function rangeIntersectsNode(range: Range, node: Node): boolean {
+  if (typeof range.intersectsNode === "function") {
+    try {
+      return range.intersectsNode(node);
+    } catch {
+      // Fall through to the boundary comparison below.
+    }
+  }
+
+  const nodeRange = document.createRange();
+  nodeRange.selectNodeContents(node);
+  return (
+    range.compareBoundaryPoints(Range.START_TO_END, nodeRange) < 0 &&
+    range.compareBoundaryPoints(Range.END_TO_START, nodeRange) > 0
+  );
+}
+
 function sourceOffset(map: OffsetMap, local: number): number | null {
   const boundary = map.boundaries[local];
   if (boundary === undefined || boundary < 0) return null;
@@ -289,14 +306,6 @@ export function mapSelection(
     return { ok: false, reason: "empty", text: selected };
   }
 
-  const fragment = range.cloneContents();
-  if (fragment.querySelector("code,pre")) {
-    return { ok: false, reason: "code", text: selected };
-  }
-  if (fragment.querySelector(".md-image,img")) {
-    return { ok: false, reason: "unsupported", text: selected };
-  }
-
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
   const runs: AnnotatedRun[] = [];
 
@@ -304,7 +313,7 @@ export function mapSelection(
   while (current) {
     const node = current as Text;
 
-    if (node.length > 0 && range.intersectsNode(node)) {
+    if (node.length > 0 && rangeIntersectsNode(range, node)) {
       const localStart =
         node === range.startContainer
           ? Math.min(range.startOffset, node.length)

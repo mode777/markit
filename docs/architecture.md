@@ -151,8 +151,10 @@ Decisions:
 3. Trim surrounding whitespace from each block's range.
 4. Split the selection at block boundaries (`p`, heading, list item, table cell,
    blockquote). A selection over several paragraphs or table cells becomes one
-   range per block. Reject a selection that touches `code`, an image, or
-   unannotated visible text such as a footnote reference.
+   range per block. If a range starts or ends inside bold, emphasis,
+   strikethrough, or a link, split it at that construct's boundary as well, so a
+   marker never lands inside Markdown syntax. Reject a selection that touches
+   `code`, an image, or unannotated visible text such as a footnote reference.
 5. **Verify** the whole plan when the reader commits: apply it to the source and
    reparse. The visible text must be byte-for-byte unchanged and every inserted
    marker pair must parse back as a highlight at exactly the planned offset. On

@@ -165,6 +165,28 @@ test("splits a multi-block selection and merges an existing mark", async ({
   await expect(page.locator("mark")).toHaveCount(2);
 });
 
+test("splits a selection that starts inside bold formatting", async ({
+  page,
+}) => {
+  documents[notePath] =
+    "# On Attention\n\nSome **bold words** to mark.\n";
+
+  await seedConnection(page, "editor");
+  await mockListing(page);
+  await mockRead(page);
+  await mockWrite(page);
+  await openNote(page);
+
+  await selectAcross(page, "words", "mark");
+  await expect(page.getByRole("button", { name: "Highlight" })).toBeVisible();
+  await page.getByRole("button", { name: "Highlight" }).click();
+
+  await expect
+    .poll(() => documents[notePath])
+    .toContain("Some **bold ==words==** ==to mark==.");
+  await expect(page.locator("mark")).toHaveCount(2);
+});
+
 test("refuses a concurrent edit without writing", async ({ page }) => {
   await seedConnection(page, "editor");
   await mockListing(page);

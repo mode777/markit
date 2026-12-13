@@ -1,7 +1,7 @@
 import { StratofoldClient, StratofoldError } from "@stratofold/client";
 import {
-  applyHighlightPlan,
-  planHighlight,
+  HighlightPlanError,
+  prepareHighlight,
   type SourceRange,
 } from "./plan";
 
@@ -44,6 +44,9 @@ export function highlightWriteMessage(kind: HighlightWriteErrorKind): string {
 
 function toWriteError(error: unknown): HighlightWriteError {
   if (error instanceof HighlightWriteError) return error;
+  if (error instanceof HighlightPlanError) {
+    return new HighlightWriteError("verify");
+  }
   if (error instanceof StratofoldError) {
     switch (error.kind) {
       case "unauthorized":
@@ -59,10 +62,10 @@ function toWriteError(error: unknown): HighlightWriteError {
       case "server":
         return new HighlightWriteError("server");
       default:
-        return new HighlightWriteError("verify");
+        return new HighlightWriteError("server");
     }
   }
-  return new HighlightWriteError("verify");
+  return new HighlightWriteError("server");
 }
 
 const locks = new WeakMap<StratofoldClient, Map<string, Promise<void>>>();
@@ -156,9 +159,8 @@ export async function createHighlights(
   baseSource: string,
 ): Promise<string> {
   return mutateFile(client, path, baseSource, (fresh) => {
-    const plan = planHighlight(fresh, ranges);
-    if (plan.kind === "unchanged") return fresh;
-    return applyHighlightPlan(fresh, plan);
+    const prepared = prepareHighlight(fresh, ranges);
+    return prepared.next;
   });
 }
 

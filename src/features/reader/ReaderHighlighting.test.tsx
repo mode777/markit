@@ -213,6 +213,47 @@ describe("Reader highlighting", () => {
     expect(await readBlob(call[1])).toBe("# Note\n\nSome ==words to mark==.");
   });
 
+  it("highlights the reported bold-and-mark phrase", async () => {
+    const source =
+      "# Note\n\nTreat the spec as a **==change== contract for ambiguous or high-risk work**, not as the source of truth for the system.";
+    const { container, upload } = renderReader("editor", source);
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectAcross(container, "Treat", "source");
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Highlight" }));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const call = upload.mock.calls[0] as unknown as [string, Blob, unknown];
+    expect(await readBlob(call[1])).toBe(
+      "# Note\n\n==Treat the spec as a **change contract for ambiguous or high-risk work**, not as the source== of truth for the system.",
+    );
+  });
+
+  it("splits a selection that starts inside bold formatting", async () => {
+    const source = "# Note\n\nSome **bold words** to mark.";
+    const { container, upload } = renderReader("editor", source);
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectAcross(container, "words", "mark");
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Highlight" }));
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const call = upload.mock.calls[0] as unknown as [string, Blob, unknown];
+    expect(await readBlob(call[1])).toBe(
+      "# Note\n\nSome **bold ==words==** ==to mark==.",
+    );
+  });
+
   it("disables Highlight when the selection is already highlighted", async () => {
     const source = "# Note\n\nSome ==words== to mark.";
     const { container, upload } = renderReader("editor", source);

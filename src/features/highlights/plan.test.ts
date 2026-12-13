@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   applyHighlightPlan,
   applyHighlightRanges,
+  applyHighlightRangesSafely,
   collectHighlightSpans,
   HighlightPlanError,
   planHighlight,
+  prepareHighlight,
 } from "./plan";
 
 function groupsOf(source: string, ranges: { start: number; end: number }[]) {
@@ -151,5 +153,69 @@ describe("planHighlight", () => {
     const source = "==a==b";
     const plan = planHighlight(source, [{ start: 5, end: 6 }]);
     expect(applyHighlightPlan(source, plan)).toBe("==ab==");
+  });
+});
+
+describe("prepareHighlight", () => {
+  const bold = "Treat the spec as a **change contract**, not as the source.";
+
+  it("splits a selection that starts inside bold", () => {
+    const prepared = prepareHighlight(bold, [
+      { start: bold.indexOf("change"), end: bold.indexOf("source") + 6 },
+    ]);
+
+    expect(prepared.ranges).toHaveLength(2);
+    expect(prepared.next).toBe(
+      "Treat the spec as a **==change contract==**==, not as the source==.",
+    );
+  });
+
+  it("splits a selection that ends inside bold", () => {
+    const prepared = prepareHighlight(bold, [
+      { start: 0, end: bold.indexOf("contract") + "contract".length },
+    ]);
+
+    expect(prepared.ranges).toHaveLength(2);
+    expect(prepared.next).toBe(
+      "==Treat the spec as a== **==change contract==**, not as the source.",
+    );
+  });
+
+  it("keeps a selection containing the whole bold run as one range", () => {
+    const prepared = prepareHighlight(bold, [
+      { start: 0, end: bold.indexOf("source") + 6 },
+    ]);
+
+    expect(prepared.ranges).toHaveLength(1);
+    expect(prepared.next).toBe(
+      "==Treat the spec as a **change contract**, not as the source==.",
+    );
+  });
+
+  it("splits a selection that leaves a link", () => {
+    const source = "A [link text here](https://example.com) after.";
+    const prepared = prepareHighlight(source, [
+      {
+        start: source.indexOf("link"),
+        end: source.indexOf("after") + "after".length,
+      },
+    ]);
+
+    expect(prepared.ranges).toHaveLength(2);
+    expect(prepared.next).toBe(
+      "A [==link text here==](https://example.com) ==after==.",
+    );
+  });
+
+  it("matches the plain applier when no split is needed", () => {
+    const source = "One.\n\nTwo.";
+    const ranges = [
+      { start: 0, end: 4 },
+      { start: 6, end: 10 },
+    ];
+
+    expect(applyHighlightRangesSafely(source, ranges)).toBe(
+      applyHighlightRanges(source, ranges),
+    );
   });
 });

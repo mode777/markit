@@ -70,13 +70,16 @@ conflict, removal, and viewer behavior are covered by automated tests.
 
 - [x] Split multi-block selections into one highlight per paragraph, heading,
   list item, and table cell.
+- [x] Split a range that starts or ends inside bold, emphasis, strikethrough, or
+  a link at that construct's boundary instead of refusing it.
 - [x] Merge overlapping, touching, and nested highlights into one mark.
 - [x] Treat an already-highlighted selection as a no-op with an explanation.
+- [x] Clear a stale selection error when the reader changes the selection.
 - [x] Align escaped and entity text back to exact source offsets.
 - [x] Re-parse the planned result before upload: visible text unchanged and every
   marker pair parses at the planned offset.
-- [x] Corpus tests for multi-paragraph, table, list, hard/soft break, escape,
-  entity, CRLF, overlap, and adjacency cases.
+- [x] Corpus tests for multi-paragraph, table, list, inline-formatting boundary,
+  hard/soft break, escape, entity, CRLF, overlap, and adjacency cases.
 
 ## M3 — Installable and offline
 

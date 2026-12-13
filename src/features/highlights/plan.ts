@@ -81,8 +81,66 @@ function collectSpansFromRoot(root: MarkdownNode): HighlightSpan[] {
   );
 }
 
+type InlineBounds = {
+  /** Start of the opening markup, e.g. the first `*` of `**`. */
+  start: number;
+  /** End of the closing markup. */
+  end: number;
+  /** First and last source offsets covered by the inline children. */
+  contentStart: number;
+  contentEnd: number;
+};
+
+const INLINE_BOUNDARY_TYPES = new Set([
+  "emphasis",
+  "strong",
+  "delete",
+  "link",
+  "linkReference",
+]);
+
+function collectInlineBoundsFromRoot(
+  node: MarkdownNode,
+  bounds: InlineBounds[],
+): void {
+  if (INLINE_BOUNDARY_TYPES.has(node.type)) {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    let contentStart = Number.POSITIVE_INFINITY;
+    let contentEnd = -1;
+
+    for (const child of node.children ?? []) {
+      const childStart = child.position?.start.offset;
+      const childEnd = child.position?.end.offset;
+      if (typeof childStart === "number") {
+        contentStart = Math.min(contentStart, childStart);
+      }
+      if (typeof childEnd === "number") {
+        contentEnd = Math.max(contentEnd, childEnd);
+      }
+    }
+
+    if (
+      typeof start === "number" &&
+      typeof end === "number" &&
+      Number.isInteger(start) &&
+      Number.isInteger(end) &&
+      start < contentStart &&
+      contentStart < contentEnd &&
+      contentEnd < end
+    ) {
+      bounds.push({ start, end, contentStart, contentEnd });
+    }
+  }
+
+  for (const child of node.children ?? []) {
+    collectInlineBoundsFromRoot(child, bounds);
+  }
+}
+
 type SourceFacts = {
   spans: HighlightSpan[];
+  inlineBounds: InlineBounds[];
   rendered: string;
 };
 
@@ -94,8 +152,12 @@ function analyzeSource(source: string): SourceFacts {
   if (sourceCache?.source === source) return sourceCache.facts;
 
   const root = parseMarkdown(source).root;
+  const inlineBounds: InlineBounds[] = [];
+  collectInlineBoundsFromRoot(root, inlineBounds);
+
   const facts: SourceFacts = {
     spans: collectSpansFromRoot(root),
+    inlineBounds,
     rendered: renderedText(root),
   };
   sourceCache = { source, facts };
@@ -296,4 +358,151 @@ export function applyHighlightRanges(
   ranges: SourceRange[],
 ): string {
   return applyHighlightPlan(source, planHighlight(source, ranges));
+}
+
+function trimSourceRange(source: string, range: SourceRange): SourceRange {
+  let { start, end } = range;
+
+  while (start < end && /\s/.test(source[start] ?? "")) start += 1;
+  while (end > start && /\s/.test(source[end - 1] ?? "")) end -= 1;
+
+  return { start, end };
+}
+
+/**
+ * Splits a range that starts or ends inside bold, emphasis, strikethrough, or a
+ * link. Wrapping such a range would place a marker inside the construct's
+ * markup, so the safe edit is two marks: one inside the construct and one
+ * outside it.
+ */
+function splitRangeAtInlineBounds(
+  range: SourceRange,
+  bounds: InlineBounds[],
+): SourceRange[] | null {
+  for (const bound of bounds) {
+    if (
+      (range.start > bound.start && range.start < bound.contentStart) ||
+      (range.start >= bound.contentEnd && range.start < bound.end) ||
+      (range.end > bound.start && range.end < bound.contentStart) ||
+      (range.end > bound.contentEnd && range.end < bound.end)
+    ) {
+      return null;
+    }
+
+    if (
+      range.start >= bound.contentStart &&
+      range.start < bound.contentEnd &&
+      range.end > bound.contentEnd
+    ) {
+      const parts: SourceRange[] = [
+        { start: range.start, end: bound.contentEnd },
+      ];
+      if (bound.end < range.end) {
+        parts.push({ start: bound.end, end: range.end });
+      }
+      return parts;
+    }
+
+    if (
+      range.start < bound.contentStart &&
+      range.end > bound.contentStart &&
+      range.end <= bound.contentEnd
+    ) {
+      const parts: SourceRange[] = [];
+      if (bound.start > range.start) {
+        parts.push({ start: range.start, end: bound.start });
+      }
+      parts.push({ start: bound.contentStart, end: range.end });
+      return parts;
+    }
+  }
+
+  return [range];
+}
+
+function splitRangesAtInlineBounds(
+  source: string,
+  ranges: SourceRange[],
+  bounds: InlineBounds[],
+): SourceRange[] | null {
+  const split: SourceRange[] = [];
+
+  const visit = (range: SourceRange): boolean => {
+    if (range.end <= range.start) return true;
+
+    const parts = splitRangeAtInlineBounds(range, bounds);
+    if (!parts) return false;
+
+    if (
+      parts.length === 1 &&
+      parts[0].start === range.start &&
+      parts[0].end === range.end
+    ) {
+      const trimmed = trimSourceRange(source, range);
+      if (trimmed.end > trimmed.start) split.push(trimmed);
+      return true;
+    }
+
+    return parts.every(visit);
+  };
+
+  for (const range of ranges) {
+    if (!visit(range)) return null;
+  }
+
+  return split;
+}
+
+function sameRanges(left: SourceRange[], right: SourceRange[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every(
+      (range, index) =>
+        range.start === right[index].start &&
+        range.end === right[index].end,
+    )
+  );
+}
+
+export type PreparedHighlight = {
+  ranges: SourceRange[];
+  plan: HighlightPlan;
+  next: string;
+};
+
+/**
+ * Plans and verifies a highlight. If the selected range cuts through inline
+ * markup, retries with per-construct ranges instead of refusing the whole
+ * selection.
+ */
+export function prepareHighlight(
+  source: string,
+  ranges: SourceRange[],
+): PreparedHighlight {
+  const plan = planHighlight(source, ranges);
+
+  try {
+    return { ranges, plan, next: applyHighlightPlan(source, plan) };
+  } catch {
+    const facts = analyzeSource(source);
+    const split = splitRangesAtInlineBounds(
+      source,
+      ranges,
+      facts.inlineBounds,
+    );
+    if (!split || sameRanges(split, ranges)) {
+      throw new HighlightPlanError();
+    }
+
+    const splitPlan = planHighlight(source, split);
+    const next = applyHighlightPlan(source, splitPlan);
+    return { ranges: split, plan: splitPlan, next };
+  }
+}
+
+export function applyHighlightRangesSafely(
+  source: string,
+  ranges: SourceRange[],
+): string {
+  return prepareHighlight(source, ranges).next;
 }

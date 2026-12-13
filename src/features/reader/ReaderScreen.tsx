@@ -44,7 +44,7 @@ import {
   HighlightWriteError,
   removeMarkers,
 } from "../highlights/write";
-import { applyHighlightPlan } from "../highlights/plan";
+import { prepareHighlight, type PreparedHighlight } from "../highlights/plan";
 import "./ReaderScreen.css";
 
 type ReaderState = {
@@ -108,6 +108,7 @@ export function ReaderScreen() {
   const [saving, setSaving] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
   const articleRef = useRef<HTMLElement>(null);
+  const lastSelectionTextRef = useRef<string | null>(null);
 
   const vdirId = connection?.vdirId;
 
@@ -223,22 +224,63 @@ export function ReaderScreen() {
     if (!article) return;
 
     let frame = 0;
+    let clearTimer = 0;
+
+    const cancelClear = () => {
+      if (!clearTimer) return;
+      window.clearTimeout(clearTimer);
+      clearTimer = 0;
+    };
+
+    const scheduleClear = () => {
+      if (clearTimer) return;
+      clearTimer = window.setTimeout(() => {
+        clearTimer = 0;
+        lastSelectionTextRef.current = null;
+        setBarError(null);
+        setSelectionMapping(null);
+        setSelectionAnchor(null);
+      }, 150);
+    };
+
     const update = () => {
       frame = 0;
-      const mapping = mapSelection(article, markdownDocument.source);
-      const liveRange =
-        mapping && window.getSelection()?.rangeCount
-          ? window.getSelection()?.getRangeAt(0)
-          : null;
+
+      let mapping: SelectionMapping;
+      try {
+        mapping = mapSelection(article, markdownDocument.source);
+      } catch {
+        // A transient native selection can be unreadable while iOS adjusts
+        // handles. Keep the bar briefly instead of crashing the listener.
+        scheduleClear();
+        return;
+      }
+
+      if (
+        !mapping.ok &&
+        (mapping.reason === "empty" || mapping.reason === "outside")
+      ) {
+        scheduleClear();
+        return;
+      }
+
+      cancelClear();
+
+      const selectionText = mapping.ok
+        ? mapping.text
+        : `${mapping.reason}:${mapping.text}`;
+      if (lastSelectionTextRef.current !== selectionText) {
+        lastSelectionTextRef.current = selectionText;
+        setBarError(null);
+      }
+
+      const liveRange = window.getSelection()?.rangeCount
+        ? window.getSelection()?.getRangeAt(0)
+        : null;
       const rect =
         liveRange && typeof liveRange.getBoundingClientRect === "function"
           ? liveRange.getBoundingClientRect()
           : null;
-      if (!mapping.ok && (mapping.reason === "empty" || mapping.reason === "outside")) {
-        setSelectionMapping(null);
-        setSelectionAnchor(null);
-        return;
-      }
       setActiveHighlight(null);
       setSelectionAnchor(
         rect ? { top: rect.top, bottom: rect.bottom } : null,
@@ -250,9 +292,16 @@ export function ReaderScreen() {
     };
 
     document.addEventListener("selectionchange", onSelectionChange);
+    document.addEventListener("pointerup", onSelectionChange);
+    document.addEventListener("touchend", onSelectionChange);
+    document.addEventListener("keyup", onSelectionChange);
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      cancelClear();
       document.removeEventListener("selectionchange", onSelectionChange);
+      document.removeEventListener("pointerup", onSelectionChange);
+      document.removeEventListener("touchend", onSelectionChange);
+      document.removeEventListener("keyup", onSelectionChange);
     };
   }, [markdownDocument, saving]);
 
@@ -362,15 +411,33 @@ export function ReaderScreen() {
     }
 
     const baseSource = markdownDocument.source;
-    const ranges = selectionMapping.ranges;
-    let optimisticSource: string;
+    const article = articleRef.current;
+    let mapping = selectionMapping;
+
+    if (article) {
+      try {
+        const live = mapSelection(article, baseSource);
+        if (live.ok) mapping = live;
+      } catch {
+        // Fall back to the mapping captured on the last selectionchange.
+      }
+    }
+
+    if (!mapping.ok || mapping.plan.kind === "unchanged") {
+      if (mapping.ok) setSelectionMapping(mapping);
+      return;
+    }
+
+    let prepared: PreparedHighlight;
     try {
-      optimisticSource = applyHighlightPlan(
-        baseSource,
-        selectionMapping.plan,
-      );
+      prepared = prepareHighlight(baseSource, mapping.ranges);
     } catch {
       setBarError({ message: highlightWriteMessage("verify") });
+      return;
+    }
+
+    if (prepared.plan.kind === "unchanged") {
+      setSelectionMapping(mapping);
       return;
     }
 
@@ -380,12 +447,17 @@ export function ReaderScreen() {
       path,
       status: "ready",
       cached: false,
-      document: parseMarkdown(optimisticSource),
+      document: parseMarkdown(prepared.next),
       error: null,
     });
 
     try {
-      const nextSource = await createHighlights(client, path, ranges, baseSource);
+      const nextSource = await createHighlights(
+        client,
+        path,
+        prepared.ranges,
+        baseSource,
+      );
       setState({
         path,
         status: "ready",

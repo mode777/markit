@@ -153,6 +153,15 @@ describe("highlight writes", () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
+  it("maps an unexpected upload failure to a server error", async () => {
+    const { client, upload } = fakeClient();
+    upload.mockRejectedValueOnce(new Error("boom"));
+
+    await expect(
+      createHighlights(client, "note.md", [{ start: 6, end: 11 }], "Hello world"),
+    ).rejects.toMatchObject({ kind: "server" });
+  });
+
   it("refuses a stale source without uploading", async () => {
     const { client, upload } = fakeClient("Changed world");
 
