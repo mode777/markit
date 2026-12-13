@@ -1,5 +1,5 @@
 # Change: 01-selection
-Status: ready
+Status: synced
 Created: 2026-12-13
 Parent: change-m2-highlights
 
@@ -70,11 +70,11 @@ None.
 
 ## 6. Acceptance Criteria & Validation
 
-- [ ] AC1 `HL-SOURCE-MAP`: plain, emphasis-contained, and mixed-format selections map to the expected slices — validate: unit tests.
-- [ ] AC2 `HL-SOURCE-REFUSE`: cross-block, code, overlap, unsupported, and outside selections return their reasons — validate: unit tests.
-- [ ] AC3 `HL-SOURCE-VERIFY`: a partially selected Markdown construct is refused; a link/emphasis-containing range passes — validate: unit tests.
-- [ ] AC4: leading/trailing whitespace is excluded from the range — validate: unit test.
-- [ ] AC5: no runtime side effects or writes — validate: module review and `npm test`.
+- [x] AC1 `HL-SOURCE-MAP`: plain, emphasis-contained, and mixed-format selections map to the expected slices — validate: unit tests.
+- [x] AC2 `HL-SOURCE-REFUSE`: cross-block, code, overlap, unsupported, and outside selections return their reasons — validate: unit tests.
+- [x] AC3 `HL-SOURCE-VERIFY`: a partially selected Markdown construct is refused; a link/emphasis-containing range passes — validate: unit tests.
+- [x] AC4: leading/trailing whitespace is excluded from the range — validate: unit test.
+- [x] AC5: no runtime side effects or writes — validate: module review and `npm test`.
 
 ## 7. Questions & Decisions
 
@@ -86,6 +86,6 @@ None.
 
 ## 8. Implementation Plan
 
-- [ ] T1 Add selection mapping and verification — files: `src/features/highlights/selection.ts` — verify: unit tests.
-- [ ] T2 Add the reason vocabulary and message helper — files: `src/features/highlights/selection.ts` — verify: unit tests.
-- [ ] T3 Test against the real Markdown renderer corpus — files: `src/features/highlights/selection.test.tsx` — verify: `npm test`, `npm run lint`, `npm run typecheck`.
+- [x] T1 Add selection mapping and verification — files: `src/features/highlights/selection.ts` — verify: unit tests.
+- [x] T2 Add the reason vocabulary and message helper — files: `src/features/highlights/selection.ts` — verify: unit tests.
+- [x] T3 Test against the real Markdown renderer corpus — files: `src/features/highlights/selection.test.tsx` — verify: `npm test`, `npm run lint`, `npm run typecheck`.

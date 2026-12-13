@@ -19,12 +19,16 @@ back into the Markdown file through Stratofold.
 
 ## Status
 
-M1 is deployed at <https://mode777.github.io/markit/>: connection setup, folder
-browsing, GFM reading, reading-position memory, and persisted text-size/
-line-height controls. The automated gate passes with fixtures; a real
-Stratofold vdir acceptance is still pending a test editor token.
+M1 is deployed at <https://mode777.github.io/markit/> and verified against a real
+Stratofold vdir: connection setup, folder browsing, GFM reading, reading-position
+memory, and persisted text-size/line-height controls.
 
-A push to `main` runs the Pages workflow and redeploys the current build.
+M2 highlights are implemented and verified with mocked Stratofold writes:
+selection mapping, Highlight/Copy, conditional marker-only uploads, conflict
+handling, and tap-to-remove. A real-vdir write round trip and deployment are
+pending.
+
+A push to `main` runs the Pages workflow and deploys the current build.
 
 v1 renders a placeholder for inline images. Images from the same vdir are on the
 post-v1 roadmap as milestone M5 in [`docs/plan.md`](./docs/plan.md).

@@ -1,5 +1,5 @@
 # Multi-stage change: M2 highlights
-Status: ready
+Status: doing
 Created: 2026-12-13
 
 ## 1. Proposal
@@ -52,9 +52,9 @@ markers. The Markdown file remains the only annotation store.
 
 ## Roadmap
 
-- [ ] 01-selection: DOM selection → verified source range, block/code/overlap checks — depends on: none
-- [ ] 02-write: selection bar, conditional create, mutex, optimistic rollback, conflict/offline states — depends on: 01
-- [ ] 03-remove: tap-to-remove, marker-only splice, role gating, end-to-end coverage — depends on: 02
+- [x] 01-selection: DOM selection → verified source range, block/code/overlap checks — synced — depends on: none
+- [x] 02-write: selection bar, conditional create, mutex, optimistic rollback, conflict/offline states — synced — depends on: 01
+- [x] 03-remove: tap-to-remove, marker-only splice, role gating, end-to-end coverage — synced — depends on: 02
 
 Each numbered stage is a change document using `change.md`. Detail only the next
 stage whose dependencies are synced.

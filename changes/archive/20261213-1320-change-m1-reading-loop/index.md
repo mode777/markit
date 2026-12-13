@@ -1,5 +1,5 @@
 # Multi-stage change: M1 reading loop
-Status: ready
+Status: synced
 Created: 2026-12-13
 
 ## 1. Proposal
@@ -60,12 +60,12 @@ stage whose dependencies are synced.
 
 ## Final acceptance
 
-The automated M1 gate is green. The real-vdir exit check still needs a human and
-a test editor token supplied out-of-band; never commit the token or put it in a
+The automated M1 gate is green. The real-vdir exit check was completed by the
+project owner against the deployed app; no token was committed or placed in a
 URL.
 
-- [ ] Connect to a real Stratofold vdir with an editor token.
-- [ ] Navigate three levels, open a GFM note, read it, leave, and return to the
+- [x] Connect to a real Stratofold vdir with an editor token.
+- [x] Navigate three levels, open a GFM note, read it, leave, and return to the
       same position.
-- [ ] Confirm a viewer token shows no writing affordances and no console errors.
-- [ ] Confirm no horizontal overflow at 320 px.
+- [x] Confirm a viewer token shows no writing affordances and no console errors.
+- [x] Confirm no horizontal overflow at 320 px.

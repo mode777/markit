@@ -62,6 +62,9 @@ const paragraphs = Array.from(
     `Paragraph ${index + 1}. Attention is not a resource to be spent; it is a place to live. The page can wait.`,
 ).join("\n\n");
 
+export const versions: Record<string, string> = {};
+let failNextUpload = false;
+
 export const documents: Record<string, string> = {
   "Essays/The Slow Web.md": `# The Slow Web
 
@@ -95,6 +98,18 @@ A note from the middle of the library.
 A journal entry.
 `,
 };
+
+const initialDocuments = { ...documents };
+
+export function resetFixtures(): void {
+  Object.assign(documents, initialDocuments);
+  for (const key of Object.keys(versions)) delete versions[key];
+  failNextUpload = false;
+}
+
+export function failTheNextUpload(): void {
+  failNextUpload = true;
+}
 
 export async function seedConnection(
   page: Page,
@@ -140,6 +155,72 @@ export async function mockRead(page: Page): Promise<void> {
       status: 200,
       contentType: "text/markdown; charset=utf-8",
       body: source,
+    });
+  });
+}
+
+export async function mockWrite(page: Page): Promise<void> {
+  await page.route("**/api/sf/vdirs/vdir-test/stat", async (route) => {
+    const body = route.request().postDataJSON() as { path?: string };
+    const path = body.path ?? "";
+    const source = documents[path];
+
+    if (source === undefined) {
+      await route.fulfill({
+        status: 404,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Not found" }),
+      });
+      return;
+    }
+
+    const name = path.split("/").at(-1) ?? path;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        path,
+        name,
+        kind: "file",
+        size: source.length,
+        mtime: new Date().toISOString(),
+        version: versions[path] ?? "v1",
+      }),
+    });
+  });
+
+  await page.route(/\/api\/sf\/vdirs\/vdir-test\/upload/, async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.searchParams.get("path") ?? "";
+    const current = versions[path] ?? "v1";
+    const ifMatch = route.request().headers()["if-match"];
+
+    if (failNextUpload) {
+      failNextUpload = false;
+      await route.fulfill({
+        status: 412,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Conflict", version: current }),
+      });
+      return;
+    }
+
+    if (ifMatch !== `"${current}"`) {
+      await route.fulfill({
+        status: 412,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Conflict", version: current }),
+      });
+      return;
+    }
+
+    const body = route.request().postDataBuffer()?.toString("utf8") ?? "";
+    documents[path] = body;
+    versions[path] = `v${Number(current.slice(1)) + 1}`;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ path, size: body.length }),
     });
   });
 }

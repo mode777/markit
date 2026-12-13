@@ -23,6 +23,16 @@ Create and remove Obsidian-compatible highlights by editing the Markdown source 
   Rationale: A conservative refusal is recoverable; a corrupted note is not.
   Fit: A deliberately mismatched range produces no upload and a visible refusal.
 
+- `HL-WRITE-UI` — Offer highlight actions on a selection.
+  When an editor selects text, MarkIt shall show Highlight and Copy actions; a viewer shall see Copy only.
+  Rationale: The action must be available where the selection is, with the role enforced.
+  Fit: Editor fixture shows both actions; viewer fixture shows only Copy.
+
+- `HL-WRITE-OPTIMISTIC` — Preview the mark, roll back on failure.
+  On Highlight, MarkIt shall show the marker immediately; if the write fails, it shall restore the prior source and show the failure.
+  Rationale: Upload latency should not make the reader feel unresponsive, but a failed mark must not lie about the file.
+  Fit: Success leaves the mark; a rejected upload restores the unmarked source and displays the error.
+
 - `HL-WRITE` — Write only the markers, conditionally.
   When the range is verified, MarkIt shall stat the file, read its current text, insert the two marker pairs at the offsets, upload with the version from stat via `ifVersion`, and refresh its cached text and version.
   Rationale: A conditional write detects a concurrent edit instead of overwriting it.
@@ -47,6 +57,21 @@ Create and remove Obsidian-compatible highlights by editing the Markdown source 
   While the device is offline, MarkIt shall keep the document readable, explain that highlights need a connection, and shall not create a pending write queue.
   Rationale: A queue would need conflict semantics and persistence that v1 does not have.
   Fit: Highlight actions are unavailable offline; no upload is attempted; no local mutation survives a reload.
+
+- `HL-SOURCE-MAP` — Map a selection to source offsets.
+  When the reader selects visible text in the article, MarkIt shall map the range through annotated text runs to UTF-16 source offsets inside one block.
+  Rationale: The upload replaces the whole file; every unrelated byte must remain untouched.
+  Fit: Selecting a plain phrase, a phrase inside emphasis, or a phrase spanning inline formatting returns the expected source slice.
+
+- `HL-SOURCE-REFUSE` — Refuse unsafe selections with a reason.
+  MarkIt shall refuse a selection that is empty, outside the article, spans blocks, intersects code or an image, overlaps an existing highlight, or cannot be reconstructed from its source slice.
+  Rationale: A refused highlight is recoverable; a corrupted note is not.
+  Fit: Fixtures for each case return the corresponding reason and never a range.
+
+- `HL-SOURCE-VERIFY` — Reconstruct the selected text.
+  MarkIt shall parse the candidate source slice, compare its visible text with the selected text after whitespace normalization, and accept only an exact match.
+  Rationale: Offsets alone can point at the wrong bytes after a mixed-format selection.
+  Fit: A slice with unmatched Markdown syntax fails; a slice with emphasis or a link inside it passes.
 
 - `HL-FEEDBACK-SUCCESS` — Confirm a successful write.
   When a highlight write succeeds, MarkIt shall show the marker immediately and dismiss the selection action.

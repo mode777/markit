@@ -44,6 +44,8 @@ Available now:
 - The connection lives in React context and localStorage under `markit.connection.v1`; only `{baseUrl, vdirId, token, vdirName, role, savedAt}` is stored.
 - Data-loading screens key state by the requested path and update state only in async callbacks; do not call `setState` synchronously in an effect (React Compiler lint).
 - Markdown is parsed once per document; the renderer builds React elements and never injects HTML. Highlight rendering ignores escaped markers and requires non-whitespace content.
+- Selection mapping consumes annotated text runs, refuses code/cross-block/overlap/mismatch, and verifies the candidate slice by parsed visible text before any write.
+- Highlight writes re-stat and re-read the file, compare the full source, serialize per path, and upload with `ifVersion`; optimistic marks are rolled back on failure.
 - Reading positions are 0–1 ratios keyed by vdir and path in `markit.progress.v1`; folder offsets use `markit.library.scroll.v1` in sessionStorage.
 - Reading preferences are device-wide in `markit.prefs.v1`; the provider applies `--reading-size` and `--reading-leading` to the document root.
 - `history.scrollRestoration` is manual. Explicit navigation must suspend position writes before the route change so a teardown scroll-to-zero cannot overwrite the saved position.

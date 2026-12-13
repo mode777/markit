@@ -41,27 +41,30 @@ folders, open a GFM note (headings, lists, quote, code, table), read it
 comfortably, leave, and return to the same position. A viewer token hides writing
 affordances. No console errors, no layout overflow at 320 px.
 
-**Status:** deployed and the automated fixture gate is green. The real-vdir
-half of this exit check needs a test editor token supplied out-of-band.
+**Status:** deployed and verified against a real Stratofold vdir, including the
+editor-token reading round trip.
 
 ## M2 — Highlights
 
-- [ ] `==…==` transform: render, escape handling, skip code, marker positions.
-- [ ] Selection → source offsets with block-boundary checks and exact-slice
+- [x] `==…==` transform: render, escape handling, skip code, marker positions.
+- [x] Selection → source offsets with block-boundary checks and exact-slice
       verification.
-- [ ] Selection action bar; disabled state for viewer tokens and multi-block
+- [x] Selection action bar; disabled state for viewer tokens and multi-block
       selections.
-- [ ] Write protocol: per-file mutex, `stat` → `read` → splice → `upload`
+- [x] Write protocol: per-file mutex, `stat` → `read` → splice → `upload`
       with `ifVersion`, cache refresh.
-- [ ] Conflict handling: stop, refresh, explain. No force write.
-- [ ] Tap-to-remove highlight using marker offsets.
-- [ ] Unit corpus: LF/CRLF, emoji, accented text, escaped markers, inline code,
+- [x] Conflict handling: stop, refresh, explain. No force write.
+- [x] Tap-to-remove highlight using marker offsets.
+- [x] Unit corpus: LF/CRLF, emoji, accented text, escaped markers, inline code,
       existing highlights, files with no trailing newline.
 
 **Exit:** highlight and unhighlight round-trip through a real Stratofold vdir;
 the file diff contains only the four marker characters; a simulated concurrent
 edit produces a conflict message and no write; the source is byte-identical
 outside the markers.
+
+**Status:** implemented and verified with mocked Stratofold writes. The real-vdir
+round trip is pending a deployed editor-token check.
 
 ## M3 — Installable and offline
 

@@ -1,5 +1,5 @@
 # Module: Highlights
-Purpose: Turn a text selection into a safe, conditional edit of the Markdown file, and remove existing highlights the same way. | Code: planned `src/features/highlights/`
+Purpose: Turn a text selection into a safe, conditional edit of the Markdown file, and remove existing highlights the same way. | Code: `src/features/highlights/`
 
 ## Responsibilities
 - Offer highlighting only when the token role is `editor` and the selection is a single, eligible block.
@@ -9,11 +9,12 @@ Purpose: Turn a text selection into a safe, conditional edit of the Markdown fil
 - Serialize writes per file and surface conflicts without overwriting.
 
 ## Interface
-- `canHighlight(state) → boolean` — role is editor, selection is non-empty, single-block, not code, and not intersecting an existing highlight.
-- `createHighlight(selection) → Promise<HighlightResult>` — `{ text, version, range }` on success; errors: `readonly`, `conflict`, `unauthorized`, `retryable`, `server`, `mismatch`.
-- `removeHighlight(highlight) → Promise<HighlightResult>` — same protocol, deleting marker pairs only.
-- `saving` state — one in-flight mutation per file; a second action is disabled.
-- `clear()` — drop pending UI state when leaving the reader.
+- `mapSelection(article, source, selection) → SelectionMapping` — implemented; returns `{ ok: true, range, text }` or `{ ok: false, reason, text }` with reasons `empty`, `outside`, `cross-block`, `code`, `overlap`, `unsupported`, `mismatch`. Uses the M1 annotated text runs and parses the candidate slice to compare visible text.
+- `selectionReasonMessage(reason) → string` — implemented; short UI copy for each refusal.
+- `createHighlight(client, path, range, baseSource) → Promise<string>` — implemented in `write.ts`: checks online, serializes per path, stats/reads fresh, refuses if the full source differs, splices the markers, uploads with `ifVersion`, and returns the next source.
+- `deleteHighlight(client, path, markerStart, markerEnd, baseSource) → Promise<string>` — implements the same protocol for marker-only removal; UI wiring lands in stage 03.
+- `withFileLock` — internal per-path promise chain; one mutation at a time.
+- `HighlightBar` / `RemoveHighlightBar` — implemented action bars; Highlight is shown only for editors, disabled for invalid/offline selections, and exposes a reload/retry action on failure. Tapping a mark opens marker-only removal for editors.
 
 ## Relevant details
 Write sequence, serialized by a per-path mutex:
