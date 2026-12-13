@@ -74,6 +74,21 @@
   font-size: clamp(1.9rem, 8vw, 2.6rem);
 }
 
+.library__cached {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.35rem 0 0;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .entry-list {
   margin: 1.5rem 0 0;
   padding: 0;

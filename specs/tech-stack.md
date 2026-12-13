@@ -2,7 +2,7 @@
 
 ## Stack
 - Language/runtime: TypeScript 5.9 in strict mode; evergreen browsers; Node.js 22+ for local tooling (current machine: 22.9).
-- Frameworks/libraries: React 19.3, Vite 6.4, React Router 7, `@stratofold/client` 0.16, `unified` 11 + `remark-parse` 11 + `remark-gfm` 4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; `idb` is planned for M3.
+- Frameworks/libraries: React 19.3, Vite 6.4, React Router 7, `@stratofold/client` 0.16, `unified` 11 + `remark-parse` 11 + `remark-gfm` 4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, `idb` 8, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; `fake-indexeddb` for tests.
 - Data/storage: Stratofold HTTPS API for documents and writes; localStorage for the connection and preferences; IndexedDB for the document cache.
 - Infrastructure/platform: GitHub Pages project site under `/markit/`, built and deployed by GitHub Actions. No MarkIt server, database, or secret store.
 - Reading type: self-hosted Literata variable font, four Latin/Latin-Ext normal and italic faces copied from `@fontsource-variable/literata` (dev dependency, SIL OFL); system UI font for chrome.
@@ -31,7 +31,7 @@ Available now:
 - Every upload uses `ifVersion` from `stat`; a conflict stops the write.
 - `npm run verify` is the local gate; CI runs the same sequence before deploy.
 - Reading colours, type, spacing, and motion values come from `src/styles/tokens.css`; do not hard-code palette values in feature CSS.
-- PWA registration is `prompt`; do not silently skip waiting. No Workbox runtime-caching route may cover Stratofold API or file responses.
+- PWA registration is owned by the React `useRegisterSW` hook in `UpdatePrompt`; `injectRegister` is `null`. Do not silently skip waiting. No Workbox runtime-caching route may cover Stratofold API or file responses.
 - App icons live in `public/icons/`; the source mark is `icon.svg` and the PNGs are generated from it. They are placeholders until final branding.
 - `npm run build` copies `index.html` to `404.html` in `postbuild`; the local Pages server reproduces GitHub Pages’ 404 status for deep links.
 - Playwright uses the installed `chrome` channel, not a downloaded browser; the web server is `scripts/serve-dist.mjs`.
@@ -46,6 +46,7 @@ Available now:
 - Markdown is parsed once per document; the renderer builds React elements and never injects HTML. Highlight rendering ignores escaped markers and requires non-whitespace content.
 - Selection mapping consumes annotated text runs, refuses code/cross-block/overlap/mismatch, and verifies the candidate slice by parsed visible text before any write.
 - Highlight writes re-stat and re-read the file, compare the full source, serialize per path, and upload with `ifVersion`; optimistic marks are rolled back on failure.
+- Stratofold file responses carry no `Cache-Control`; every client read uses `cache: "no-store"` so a post-write refresh sees the current file.
 - Reading positions are 0–1 ratios keyed by vdir and path in `markit.progress.v1`; folder offsets use `markit.library.scroll.v1` in sessionStorage.
 - Reading preferences are device-wide in `markit.prefs.v1`; the provider applies `--reading-size` and `--reading-leading` to the document root.
 - `history.scrollRestoration` is manual. Explicit navigation must suspend position writes before the route change so a teardown scroll-to-zero cannot overwrite the saved position.

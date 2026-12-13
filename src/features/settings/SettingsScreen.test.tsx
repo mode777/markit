@@ -10,6 +10,7 @@ import {
 import { testConnection } from "../../test/connectionFixture";
 import { ConnectionProvider } from "../connection/ConnectionProvider";
 import { PreferencesProvider } from "../preferences/PreferencesProvider";
+import { InstallProvider } from "../pwa/InstallProvider";
 
 function renderSettings(role: "viewer" | "editor" = "editor") {
   const connection = { ...testConnection, role };
@@ -18,11 +19,13 @@ function renderSettings(role: "viewer" | "editor" = "editor") {
 
   return render(
     <PreferencesProvider>
-      <MemoryRouter initialEntries={["/settings"]}>
-        <ConnectionProvider initialConnection={connection}>
-          <AppRoutes />
-        </ConnectionProvider>
-      </MemoryRouter>
+      <InstallProvider>
+        <MemoryRouter initialEntries={["/settings"]}>
+          <ConnectionProvider initialConnection={connection}>
+            <AppRoutes />
+          </ConnectionProvider>
+        </MemoryRouter>
+      </InstallProvider>
     </PreferencesProvider>,
   );
 }

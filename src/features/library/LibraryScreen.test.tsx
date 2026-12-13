@@ -8,6 +8,11 @@ import {
   type ConnectionContextValue,
 } from "../connection/connectionContext";
 import { testConnection } from "../../test/connectionFixture";
+import {
+  cacheListing,
+  readCachedListing,
+  resetListingCacheForTests,
+} from "../../lib/storage/listingCache";
 import { LibraryScreen } from "./LibraryScreen";
 
 const now = new Date().toISOString();
@@ -57,8 +62,9 @@ function renderLibrary(
 }
 
 describe("LibraryScreen", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     window.localStorage.clear();
+    await resetListingCacheForTests();
   });
 
   it("shows folders first and hides non-Markdown files", async () => {
@@ -168,6 +174,29 @@ describe("LibraryScreen", () => {
     expect(
       screen.getByRole("link", { name: /go to root/i }),
     ).toHaveAttribute("href", "/browse");
+  });
+
+  it("falls back to a cached listing offline", async () => {
+    await cacheListing({
+      vdirId: testConnection.vdirId,
+      path: "",
+      entries: [entry("cached.md", false)],
+    });
+    renderLibrary(async () => {
+      throw new StratofoldError("retryable", 0, "offline");
+    });
+
+    expect(await screen.findByText("cached")).toBeInTheDocument();
+    expect(screen.getByText("Cached listing")).toBeInTheDocument();
+  });
+
+  it("caches a successful listing", async () => {
+    renderLibrary([entry("fresh.md", false)]);
+    await screen.findByText("fresh");
+
+    await waitFor(async () => {
+      expect(await readCachedListing(testConnection.vdirId, "")).not.toBeNull();
+    });
   });
 
   it("shows a loading state before entries arrive", async () => {

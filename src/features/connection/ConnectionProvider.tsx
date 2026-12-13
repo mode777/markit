@@ -11,6 +11,8 @@ import {
   writeConnection,
   type StoredConnection,
 } from "../../lib/storage/connection";
+import { clearVdirDocuments } from "../../lib/storage/documentCache";
+import { clearVdirListings } from "../../lib/storage/listingCache";
 import { ConnectError, toConnectError } from "./errors";
 import {
   ConnectionContext,
@@ -99,8 +101,13 @@ export function ConnectionProvider({
   };
 
   const disconnect = () => {
+    const vdirId = connection?.vdirId;
     clearConnection();
     clearReadingState();
+    if (vdirId) {
+      void clearVdirDocuments(vdirId);
+      void clearVdirListings(vdirId);
+    }
     setConnection(null);
     setError(null);
   };

@@ -57,6 +57,21 @@
   margin: 0 auto;
 }
 
+.reader__cached {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .reader__title {
   margin: 0 0 1.2em;
   font-size: clamp(2.1rem, 9vw, 2.9rem);

@@ -63,24 +63,28 @@ the file diff contains only the four marker characters; a simulated concurrent
 edit produces a conflict message and no write; the source is byte-identical
 outside the markers.
 
-**Status:** implemented and verified with mocked Stratofold writes. The real-vdir
-round trip is pending a deployed editor-token check.
+**Status:** deployed and owner-verified on a real editor token; persistence,
+conflict, removal, and viewer behavior are covered by automated tests.
 
 ## M3 — Installable and offline
 
-- [ ] Manifest (standalone, theme colour, maskable icons, `start_url` under the
+- [x] Manifest (standalone, theme colour, maskable icons, `start_url` under the
       base path) and iOS meta tags.
-- [ ] Service worker: app-shell precache, SPA navigation fallback scoped to
+- [x] Service worker: app-shell precache, SPA navigation fallback scoped to
       `/markit/`, prompted updates.
-- [ ] IndexedDB document cache with size/count cap and LRU eviction.
-- [ ] Offline states: cached document opens with a quiet label; uncached document
+- [x] IndexedDB document cache with size/count cap and LRU eviction.
+- [x] Offline states: cached document opens with a quiet label; uncached document
       explains; writes are unavailable.
-- [ ] Install prompt in Settings, not an interstitial.
-- [ ] Offline E2E: load, go offline, relaunch the installed app, read a cached
+- [x] Install prompt in Settings, not an interstitial.
+- [x] Offline E2E: load, go offline, relaunch the installed app, read a cached
       note.
 
 **Exit:** Lighthouse installable PWA passes; a cached note opens offline after a
 full app restart; a new deploy prompts instead of silently swapping assets.
+
+**Status:** automated offline E2E, install/update component coverage, and
+Lighthouse installability (PWA score 1, installable-manifest 1) pass. The
+installed-device update/offline check is pending the M3 deployment.
 
 ## M4 — Polish
 

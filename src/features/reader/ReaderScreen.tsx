@@ -24,6 +24,10 @@ import {
   readHref,
 } from "../library/paths";
 import { progressKey } from "../../lib/storage/progress";
+import {
+  cacheDocument,
+  readCachedDocument,
+} from "../../lib/storage/documentCache";
 import { toReaderError, type ReaderError } from "./errors";
 import { resolveDocumentLink } from "./links";
 import { useReadingProgress } from "./useReadingProgress";
@@ -47,6 +51,7 @@ type ReaderState = {
   status: "loading" | "ready" | "error";
   document: MarkdownDocument | null;
   error: ReaderError | null;
+  cached: boolean;
 };
 
 type AnchorRect = {
@@ -75,6 +80,7 @@ export function ReaderScreen() {
   const [state, setState] = useState<ReaderState>({
     path,
     status: "loading",
+    cached: false,
     document: null,
     error: null,
   });
@@ -102,38 +108,82 @@ export function ReaderScreen() {
   const [online, setOnline] = useState(() => navigator.onLine);
   const articleRef = useRef<HTMLElement>(null);
 
+  const vdirId = connection?.vdirId;
+
   useEffect(() => {
     if (!client || path === "") return;
     let cancelled = false;
 
     client
       .read(path)
-      .then((response) => response.text())
-      .then((source) => {
+      .then(async (response) => {
+        const source = await response.text();
+        const version =
+          response.headers.get("ETag")?.replace(/^W\//, "").replace(/"/g, "") ??
+          "";
+
         if (!cancelled) {
           setState({
             path,
             status: "ready",
+            cached: false,
             document: parseMarkdown(source),
             error: null,
           });
         }
+
+        if (vdirId) {
+          void cacheDocument({ vdirId, path, text: source, version });
+        }
       })
-      .catch((caught: unknown) => {
-        if (!cancelled) {
+      .catch(async (caught: unknown) => {
+        if (cancelled) return;
+
+        const readerError = toReaderError(caught);
+        const canUseCache =
+          Boolean(vdirId) &&
+          (navigator.onLine === false || readerError.action === "retry");
+
+        if (canUseCache && vdirId) {
+          const cached = await readCachedDocument(vdirId, path);
+          if (cancelled) return;
+          if (cached) {
+            setState({
+              path,
+              status: "ready",
+              cached: true,
+              document: parseMarkdown(cached.text),
+              error: null,
+            });
+            return;
+          }
+
           setState({
             path,
             status: "error",
+            cached: false,
             document: null,
-            error: toReaderError(caught),
+            error: {
+              message: "Not downloaded yet. Connect to read this note.",
+              action: "retry",
+            },
           });
+          return;
         }
+
+        setState({
+          path,
+          status: "error",
+          cached: false,
+          document: null,
+          error: readerError,
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [client, path, reloadToken]);
+  }, [client, path, reloadToken, vdirId]);
 
   const loading = state.path !== path || state.status === "loading";
   const ready = state.path === path && state.status === "ready";
@@ -220,7 +270,13 @@ export function ReaderScreen() {
   const startsWithH1 = firstChild?.type === "heading" && firstChild.depth === 1;
 
   const retry = () => {
-    setState({ path, status: "loading", document: null, error: null });
+    setState({
+      path,
+      status: "loading",
+      cached: false,
+      document: null,
+      error: null,
+    });
     setReloadToken((value) => value + 1);
   };
 
@@ -281,7 +337,13 @@ export function ReaderScreen() {
     setBarError(null);
     setRemoveError(null);
     window.getSelection()?.removeAllRanges();
-    setState({ path, status: "loading", document: null, error: null });
+    setState({
+      path,
+      status: "loading",
+      cached: false,
+      document: null,
+      error: null,
+    });
     setReloadToken((value) => value + 1);
   };
 
@@ -307,16 +369,26 @@ export function ReaderScreen() {
 
     setSaving(true);
     setBarError(null);
-    setState({ path, status: "ready", document: optimistic, error: null });
+    setState({
+      path,
+      status: "ready",
+      cached: false,
+      document: optimistic,
+      error: null,
+    });
 
     try {
       const nextSource = await createHighlight(client, path, range, baseSource);
       setState({
         path,
         status: "ready",
+        cached: false,
         document: parseMarkdown(nextSource),
         error: null,
       });
+      if (vdirId) {
+        void cacheDocument({ vdirId, path, text: nextSource, version: "" });
+      }
       setSelectionMapping(null);
       setSelectionAnchor(null);
       setActiveHighlight(null);
@@ -325,6 +397,7 @@ export function ReaderScreen() {
       setState({
         path,
         status: "ready",
+        cached: false,
         document: parseMarkdown(baseSource),
         error: null,
       });
@@ -366,6 +439,7 @@ export function ReaderScreen() {
     setState({
       path,
       status: "ready",
+      cached: false,
       document: parseMarkdown(optimistic),
       error: null,
     });
@@ -381,14 +455,19 @@ export function ReaderScreen() {
       setState({
         path,
         status: "ready",
+        cached: false,
         document: parseMarkdown(nextSource),
         error: null,
       });
+      if (vdirId) {
+        void cacheDocument({ vdirId, path, text: nextSource, version: "" });
+      }
       setActiveHighlight(null);
     } catch (caught) {
       setState({
         path,
         status: "ready",
+        cached: false,
         document: parseMarkdown(baseSource),
         error: null,
       });
@@ -462,6 +541,11 @@ export function ReaderScreen() {
 
           {!loading && !error && markdownDocument ? (
             <>
+              {state.cached ? (
+                <p className="reader__cached" aria-live="polite">
+                  Offline copy
+                </p>
+              ) : null}
               {startsWithH1 ? null : (
                 <h1 className="reader__title">{displayTitle(filename)}</h1>
               )}

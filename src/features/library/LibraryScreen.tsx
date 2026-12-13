@@ -6,6 +6,10 @@ import {
   readLibraryScroll,
   writeLibraryScroll,
 } from "../../lib/storage/libraryScroll";
+import {
+  cacheListing,
+  readCachedListing,
+} from "../../lib/storage/listingCache";
 import { toLibraryError, type LibraryError } from "./errors";
 import {
   breadcrumbs,
@@ -27,6 +31,7 @@ type LoadState = {
   status: "loading" | "ready" | "error";
   entries: LsEntry[];
   error: LibraryError | null;
+  cached: boolean;
 };
 
 function formatModified(value: string): string {
@@ -63,6 +68,7 @@ export function LibraryScreen() {
     status: "loading",
     entries: [],
     error: null,
+    cached: false,
   });
   const [refreshing, setRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
@@ -76,6 +82,7 @@ export function LibraryScreen() {
   }, [path]);
 
   const rootLabel = connection?.vdirName ?? "Notes";
+  const vdirId = connection?.vdirId;
   const currentLabel = lastPathSegment(path) || rootLabel;
   const trail = breadcrumbs(path, rootLabel);
 
@@ -90,30 +97,56 @@ export function LibraryScreen() {
     client
       .list(path)
       .then((nextEntries) => {
+        const sorted = sortAndFilter(nextEntries);
         if (!cancelled) {
           setState({
             path,
             status: "ready",
-            entries: sortAndFilter(nextEntries),
+            entries: sorted,
             error: null,
+            cached: false,
           });
+        }
+        if (vdirId) {
+          void cacheListing({ vdirId, path, entries: sorted });
         }
       })
-      .catch((caught: unknown) => {
-        if (!cancelled) {
-          setState({
-            path,
-            status: "error",
-            entries: [],
-            error: toLibraryError(caught),
-          });
+      .catch(async (caught: unknown) => {
+        if (cancelled) return;
+
+        const nextError = toLibraryError(caught);
+        const canUseCache =
+          Boolean(vdirId) &&
+          (navigator.onLine === false || nextError.action === "retry");
+
+        if (canUseCache && vdirId) {
+          const cached = await readCachedListing(vdirId, path);
+          if (cancelled) return;
+          if (cached) {
+            setState({
+              path,
+              status: "ready",
+              entries: sortAndFilter(cached.entries),
+              error: null,
+              cached: true,
+            });
+            return;
+          }
         }
+
+        setState({
+          path,
+          status: "error",
+          entries: [],
+          error: nextError,
+          cached: false,
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [client, path]);
+  }, [client, path, vdirId]);
 
   const refresh = async () => {
     if (!client || refreshing || loading) return;
@@ -126,7 +159,16 @@ export function LibraryScreen() {
     try {
       const nextEntries = sortAndFilter(await client.list(path));
       if (pathRef.current !== path) return;
-      setState({ path, status: "ready", entries: nextEntries, error: null });
+      setState({
+        path,
+        status: "ready",
+        entries: nextEntries,
+        error: null,
+        cached: false,
+      });
+      if (vdirId) {
+        void cacheListing({ vdirId, path, entries: nextEntries });
+      }
     } catch (caught) {
       if (pathRef.current !== path) return;
       const nextError = toLibraryError(caught);
@@ -169,7 +211,6 @@ export function LibraryScreen() {
   const parentPath = parentVirtualPath(path);
   const parentLabel = lastPathSegment(parentPath) || rootLabel;
   const hasEntries = entries.length > 0;
-  const vdirId = connection?.vdirId;
 
   const suspendScroll = () => {
     suspendedScroll.current = true;
@@ -287,6 +328,11 @@ export function LibraryScreen() {
         </nav>
 
         <h1 className="library__title">{currentLabel}</h1>
+        {state.cached ? (
+          <p className="library__cached" aria-live="polite">
+            Cached listing
+          </p>
+        ) : null}
 
         {error && hasEntries ? (
           <div className="library__inline-error">

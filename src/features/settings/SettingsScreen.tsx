@@ -6,6 +6,7 @@ import {
   TEXT_SIZE_MIN,
 } from "../../lib/storage/preferences";
 import { useConnection } from "../connection/useConnection";
+import { InstallSection } from "../pwa/InstallSection";
 import { usePreferences } from "../preferences/usePreferences";
 import "./SettingsScreen.css";
 
@@ -144,6 +145,8 @@ export function SettingsScreen() {
             The page is not the problem; the habit is.
           </p>
         </section>
+
+        <InstallSection />
 
         <section className="settings-section" aria-labelledby="about-title">
           <h2 id="about-title">About</h2>

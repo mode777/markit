@@ -4,16 +4,19 @@ import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./AppRoutes";
 import { ConnectionProvider } from "../features/connection/ConnectionProvider";
 import { PreferencesProvider } from "../features/preferences/PreferencesProvider";
+import { InstallProvider } from "../features/pwa/InstallProvider";
 import { testConnection } from "../test/connectionFixture";
 
 function renderAt(path: string, connected = false) {
   return render(
     <PreferencesProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <ConnectionProvider initialConnection={connected ? testConnection : null}>
-          <AppRoutes />
-        </ConnectionProvider>
-      </MemoryRouter>
+      <InstallProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <ConnectionProvider initialConnection={connected ? testConnection : null}>
+            <AppRoutes />
+          </ConnectionProvider>
+        </MemoryRouter>
+      </InstallProvider>
     </PreferencesProvider>,
   );
 }

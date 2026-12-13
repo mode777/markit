@@ -34,11 +34,12 @@ Baseline specs are updated only through `nsx-init`, `nsx-explore` and `nsx-sync`
 
 ## Status
 
-M1 (connection, library, reader, reading position, and type preferences) is
-deployed at <https://mode777.github.io/markit/> and verified against a real
-Stratofold vdir. M2 highlights are implemented and locally verified with mocked
-writes; the real-vdir write round trip and deployment are pending. A push to
-`main` runs the workflow and deploys.
+M1 (connection, library, reader, reading position, and type preferences) and M2
+(highlights, removal, conflicts) are deployed at
+<https://mode777.github.io/markit/> and verified against a real Stratofold vdir.
+M3 (updates, install entry, document/listing caches, offline restart) is
+implemented and locally verified; the deployed-device update/install check is
+pending. A push to `main` runs the workflow and deploys.
 
 ## Stack (settled)
 

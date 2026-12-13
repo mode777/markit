@@ -1,5 +1,5 @@
 # Multi-stage change: M2 highlights
-Status: doing
+Status: synced
 Created: 2026-12-13
 
 ## 1. Proposal
@@ -61,9 +61,12 @@ stage whose dependencies are synced.
 
 ## Final acceptance
 
-- [ ] With a real editor token, highlight a phrase, confirm only the four marker
-      characters changed, and reload successfully.
-- [ ] Simulate a concurrent edit and confirm the conflict message with no write.
-- [ ] Remove the highlight and confirm the text is byte-identical apart from the
-      markers.
-- [ ] Confirm a viewer token offers Copy but no Highlight or Remove.
+- [x] With a real editor token, highlight a phrase, confirm only the four marker
+      characters changed, and reload successfully. (Owner-confirmed; persistence
+      fix verified.)
+- [x] Simulate a concurrent edit and confirm the conflict message with no write.
+      (Automated E2E.)
+- [x] Remove the highlight and confirm the text is byte-identical apart from the
+      markers. (Automated E2E.)
+- [x] Confirm a viewer token offers Copy but no Highlight or Remove. (Automated
+      E2E and component tests.)

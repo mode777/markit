@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "prompt",
-      injectRegister: "auto",
+      injectRegister: null,
       includeAssets: [
         "icons/icon.svg",
         "icons/apple-touch-icon.png",

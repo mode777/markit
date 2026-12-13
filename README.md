@@ -23,10 +23,13 @@ M1 is deployed at <https://mode777.github.io/markit/> and verified against a rea
 Stratofold vdir: connection setup, folder browsing, GFM reading, reading-position
 memory, and persisted text-size/line-height controls.
 
-M2 highlights are implemented and verified with mocked Stratofold writes:
+M2 highlights are implemented, deployed, and verified on a real editor token:
 selection mapping, Highlight/Copy, conditional marker-only uploads, conflict
-handling, and tap-to-remove. A real-vdir write round trip and deployment are
-pending.
+handling, and tap-to-remove.
+
+M3 offline is implemented and locally verified: prompted updates, install entry,
+bounded document/listing caches, and an offline restart. A deployed-device check
+for install/update behavior is pending.
 
 A push to `main` runs the Pages workflow and deploys the current build.
 

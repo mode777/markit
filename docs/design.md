@@ -181,8 +181,9 @@ It stays on this device.
 
 ### Selection action
 
-When text is selected, a compact bar rises above the selection or docks above
-the bottom safe area if the selection is low:
+When text is selected, a compact bar appears next to the selection—below it
+when there is room, above it near the bottom edge. It never docks behind the
+mobile browser toolbar:
 
 ```
 ┌──────────────────────┐

@@ -10,7 +10,7 @@ import { testConnection } from "../../test/connectionFixture";
 import { ReaderScreen } from "./ReaderScreen";
 
 function response(source: string): Response {
-  return { text: async () => source } as Response;
+  return new Response(source);
 }
 
 function renderReader(

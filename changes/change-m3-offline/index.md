@@ -1,5 +1,5 @@
 # Multi-stage change: M3 offline
-Status: draft
+Status: doing
 Created: 2026-12-13
 
 ## 1. Proposal
@@ -62,11 +62,11 @@ the M3 implementation stages.
 
 ## Roadmap
 
-- [ ] 01-update-prompt: prompt on a waiting worker, activate on acceptance — depends on: none
-- [ ] 02-install-entry: Settings install action and iOS instructions — depends on: none
-- [ ] 03-doc-cache: IndexedDB document cache, LRU, offline fallback and label — depends on: none
-- [ ] 04-offline-library: cached listings, labels, and offline error states — depends on: 03
-- [ ] 05-pwa-acceptance: offline restart E2E, install/update checks, Lighthouse sign-off — depends on: 01, 02, 04
+- [x] 01-update-prompt: prompt on a waiting worker, activate on acceptance — synced — depends on: none
+- [x] 02-install-entry: Settings install action and iOS instructions — synced — depends on: none
+- [x] 03-doc-cache: IndexedDB document cache, LRU, offline fallback and label — synced — depends on: none
+- [x] 04-offline-library: cached listings, labels, and offline error states — synced — depends on: 03
+- [x] 05-pwa-acceptance: offline restart E2E, install/update checks, Lighthouse sign-off — synced — depends on: 01, 02, 04
 
 Each numbered stage is a change document using `change.md`. Detail only the next
 stage whose dependencies are synced.
