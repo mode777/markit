@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+coverage/
+
+# Local environment (never commit connection strings or tokens)
+.env
+.env.*
+!.env.example
+*.local
+
+# Tooling
+.vite/
+*.tsbuildinfo
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
