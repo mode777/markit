@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import "./HighlightBar.css";
 
 export function RemoveHighlightBar({
+  style,
   saving,
   online,
   error,
@@ -8,6 +10,7 @@ export function RemoveHighlightBar({
   onRemove,
   onCancel,
 }: {
+  style?: CSSProperties;
   saving: boolean;
   online: boolean;
   error: string | null;
@@ -26,6 +29,7 @@ export function RemoveHighlightBar({
       className="selection-bar"
       role="toolbar"
       aria-label="Highlight actions"
+      style={style}
       onPointerDown={(event) => event.preventDefault()}
     >
       <p className={error ? "selection-bar__error" : "selection-bar__hint"}>

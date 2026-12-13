@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import {
   Link,
   Navigate,
@@ -43,6 +49,24 @@ type ReaderState = {
   error: ReaderError | null;
 };
 
+type AnchorRect = {
+  top: number;
+  bottom: number;
+};
+
+function actionBarStyle(rect: AnchorRect | null): CSSProperties | undefined {
+  if (!rect) return undefined;
+  const viewport = window.visualViewport?.height ?? window.innerHeight;
+  const gap = 12;
+  const estimatedHeight = 104;
+
+  if (rect.bottom + gap + estimatedHeight < viewport - 72) {
+    return { top: rect.bottom + gap, bottom: "auto" };
+  }
+
+  return { bottom: Math.max(84, viewport - rect.top + gap), top: "auto" };
+}
+
 export function ReaderScreen() {
   const { connection, client } = useConnection();
   const [searchParams] = useSearchParams();
@@ -58,9 +82,13 @@ export function ReaderScreen() {
   const [chromeVisible, setChromeVisible] = useState(true);
   const [selectionMapping, setSelectionMapping] =
     useState<SelectionMapping | null>(null);
+  const [selectionAnchor, setSelectionAnchor] = useState<AnchorRect | null>(
+    null,
+  );
   const [activeHighlight, setActiveHighlight] = useState<{
     markerStart: number;
     markerEnd: number;
+    anchor: AnchorRect;
   } | null>(null);
   const [barError, setBarError] = useState<{
     message: string;
@@ -129,6 +157,7 @@ export function ReaderScreen() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setSelectionMapping(null);
+      setSelectionAnchor(null);
       setActiveHighlight(null);
       setBarError(null);
       setRemoveError(null);
@@ -146,11 +175,23 @@ export function ReaderScreen() {
     const update = () => {
       frame = 0;
       const mapping = mapSelection(article, markdownDocument.source);
+      const liveRange =
+        mapping && window.getSelection()?.rangeCount
+          ? window.getSelection()?.getRangeAt(0)
+          : null;
+      const rect =
+        liveRange && typeof liveRange.getBoundingClientRect === "function"
+          ? liveRange.getBoundingClientRect()
+          : null;
       if (!mapping.ok && (mapping.reason === "empty" || mapping.reason === "outside")) {
         setSelectionMapping(null);
+        setSelectionAnchor(null);
         return;
       }
       setActiveHighlight(null);
+      setSelectionAnchor(
+        rect ? { top: rect.top, bottom: rect.bottom } : null,
+      );
       setSelectionMapping(mapping);
     };
     const onSelectionChange = () => {
@@ -194,7 +235,12 @@ export function ReaderScreen() {
       const markerStart = Number(mark.getAttribute("data-hl-start"));
       const markerEnd = Number(mark.getAttribute("data-hl-end"));
       if (!Number.isInteger(markerStart) || !Number.isInteger(markerEnd)) return;
-      setActiveHighlight({ markerStart, markerEnd });
+      const rect = mark.getBoundingClientRect();
+      setActiveHighlight({
+        markerStart,
+        markerEnd,
+        anchor: { top: rect.top, bottom: rect.bottom },
+      });
       setRemoveError(null);
       setSelectionMapping(null);
       setBarError(null);
@@ -272,6 +318,7 @@ export function ReaderScreen() {
         error: null,
       });
       setSelectionMapping(null);
+      setSelectionAnchor(null);
       setActiveHighlight(null);
       window.getSelection()?.removeAllRanges();
     } catch (caught) {
@@ -431,6 +478,7 @@ export function ReaderScreen() {
       {ready && selectionMapping ? (
         <HighlightBar
           mapping={selectionMapping}
+          style={actionBarStyle(selectionAnchor)}
           canWrite={connection?.role === "editor"}
           online={online}
           saving={saving}
@@ -443,6 +491,7 @@ export function ReaderScreen() {
 
       {ready && activeHighlight && connection?.role === "editor" ? (
         <RemoveHighlightBar
+          style={actionBarStyle(activeHighlight.anchor)}
           saving={saving}
           online={online}
           error={removeError?.message ?? null}
