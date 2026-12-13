@@ -133,6 +133,58 @@ test("creates a highlight and persists it", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("docks the selection actions at the bottom of the viewport", async ({
+  page,
+}) => {
+  await seedConnection(page, "editor");
+  await mockListing(page);
+  await mockRead(page);
+  await mockWrite(page);
+  await page.goto("/markit/read?path=Essays%2FThe%20Slow%20Web.md");
+  await expect(
+    page.getByRole("heading", { name: "The Slow Web" }),
+  ).toBeVisible();
+
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await selectUntilBar(page, "habit", "Highlight");
+
+  const bar = page.getByRole("toolbar", { name: "Selection actions" });
+  await expect(bar).toHaveClass(/selection-bar--dock/);
+
+  const box = await bar.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(viewport!.height + 1);
+  expect(box!.y + box!.height).toBeGreaterThan(viewport!.height - 120);
+});
+
+test.describe("narrow phone", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test("keeps the docked actions inside a 320 px viewport", async ({
+    page,
+  }) => {
+    await seedConnection(page, "editor");
+    await mockListing(page);
+    await mockRead(page);
+    await mockWrite(page);
+    await openNote(page);
+
+    await selectUntilBar(page, "short note", "Highlight");
+
+    const bar = page.getByRole("toolbar", { name: "Selection actions" });
+    const box = await bar.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320 + 1);
+    await expect(page.getByRole("button", { name: "Highlight" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+  });
+});
+
 test("splits a multi-block selection and merges an existing mark", async ({
   page,
 }) => {

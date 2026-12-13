@@ -49,7 +49,7 @@
   padding:
     4.5rem
     var(--gutter)
-    max(4rem, env(safe-area-inset-bottom));
+    max(7.5rem, calc(env(safe-area-inset-bottom) + 5.5rem));
 }
 
 .reader__article {

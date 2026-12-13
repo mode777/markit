@@ -181,18 +181,25 @@ It stays on this device.
 
 ### Selection action
 
-When text is selected, a compact bar appears next to the selection—below it
-when there is room, above it near the bottom edge. It never docks behind the
-mobile browser toolbar:
+When text is selected, the actions dock to the bottom of the visual viewport,
+above the iOS browser toolbar and the home indicator. They do not float next to
+the selection: iOS draws its own Copy / Look Up menu there, and a page cannot
+outrank that native overlay. The visual viewport and safe-area insets keep the
+shelf visible as the browser chrome collapses.
 
 ```
-┌──────────────────────┐
-│  Highlight   Copy    │
-└──────────────────────┘
+┌──────────────────────────────┐
+│         Highlight   Copy     │
+└──────────────────────────────┘
 ```
 
-- Height 48 px, paper-raised, hairline border, one soft shadow.
+- On phones, a full-width shelf with a top hairline, paper-raised background,
+  and one upward shadow; on wide screens, a centered floating card near the
+  bottom edge.
+- A single row of 44 px actions, plus a short hint or error line when needed.
 - `Highlight` is the primary; it is hidden for viewer tokens.
+- The reader reserves enough bottom space for the shelf, so the last line can
+  scroll clear of it.
 - Multi-block selection: each block (paragraph, heading, list item, table cell)
   gets its own highlight. No error dialog.
 - Overlapping an existing highlight expands and merges it. If the whole

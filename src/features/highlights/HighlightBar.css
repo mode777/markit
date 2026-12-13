@@ -15,6 +15,54 @@
   box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
+.selection-bar--dock {
+  right: 0;
+  bottom: var(--dock-bottom-offset, 0px);
+  left: 0;
+  max-width: none;
+  padding:
+    0.65rem
+    max(var(--gutter), env(safe-area-inset-right))
+    max(
+      0.65rem,
+      calc(env(safe-area-inset-bottom) - var(--dock-bottom-offset, 0px))
+    )
+    max(var(--gutter), env(safe-area-inset-left));
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper-raised);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--ink) 10%, transparent);
+  animation: selection-dock-in 160ms var(--ease-out);
+}
+
+@keyframes selection-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 48rem) {
+  .selection-bar--dock {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(
+      var(--dock-bottom-offset, 0px) + max(1rem, env(safe-area-inset-bottom))
+    );
+    left: max(1rem, env(safe-area-inset-left));
+    max-width: var(--measure);
+    padding: 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+}
+
 .selection-bar__hint,
 .selection-bar__error {
   margin: 0;
@@ -46,6 +94,11 @@
   flex: 1;
 }
 
+/* A viewer's lone Copy button should still fill the thumb-sized dock. */
+.selection-bar--dock .selection-bar__actions .button:only-child {
+  flex: 1;
+}
+
 @media (max-width: 360px) {
   .selection-bar__actions {
     display: grid;
@@ -53,5 +106,24 @@
 
   .selection-bar__actions .button {
     width: 100%;
+  }
+
+  /* The dock keeps its actions in one thumb-sized row even at 320 px. */
+  .selection-bar--dock .selection-bar__actions {
+    display: flex;
+  }
+
+  .selection-bar--dock .selection-bar__actions .button {
+    width: auto;
+  }
+
+  .selection-bar--dock .selection-bar__actions .selection-bar__primary {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-bar--dock {
+    animation: none;
   }
 }

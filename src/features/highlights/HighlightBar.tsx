@@ -1,11 +1,9 @@
-import type { CSSProperties } from "react";
 import type { SelectionMapping } from "./selection";
 import { selectionReasonMessage } from "./selection";
 import "./HighlightBar.css";
 
 type HighlightBarProps = {
   mapping: SelectionMapping;
-  style?: CSSProperties;
   canWrite: boolean;
   online: boolean;
   saving: boolean;
@@ -17,7 +15,6 @@ type HighlightBarProps = {
 
 export function HighlightBar({
   mapping,
-  style,
   canWrite,
   online,
   saving,
@@ -39,10 +36,9 @@ export function HighlightBar({
 
   return (
     <div
-      className="selection-bar"
+      className="selection-bar selection-bar--dock"
       role="toolbar"
       aria-label="Selection actions"
-      style={style}
       onPointerDown={(event) => event.preventDefault()}
     >
       {message ? (

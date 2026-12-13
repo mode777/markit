@@ -45,6 +45,7 @@ import {
   removeMarkers,
 } from "../highlights/write";
 import { prepareHighlight, type PreparedHighlight } from "../highlights/plan";
+import { useDockOffset } from "./useDockOffset";
 import "./ReaderScreen.css";
 
 type ReaderState = {
@@ -89,9 +90,6 @@ export function ReaderScreen() {
   const [chromeVisible, setChromeVisible] = useState(true);
   const [selectionMapping, setSelectionMapping] =
     useState<SelectionMapping | null>(null);
-  const [selectionAnchor, setSelectionAnchor] = useState<AnchorRect | null>(
-    null,
-  );
   const [activeHighlight, setActiveHighlight] = useState<{
     markerStart: number;
     markerEnd: number;
@@ -108,7 +106,12 @@ export function ReaderScreen() {
   const [saving, setSaving] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
   const articleRef = useRef<HTMLElement>(null);
+  const [readerElement, setReaderElement] = useState<HTMLDivElement | null>(
+    null,
+  );
   const lastSelectionTextRef = useRef<string | null>(null);
+
+  useDockOffset(readerElement);
 
   const vdirId = connection?.vdirId;
 
@@ -209,7 +212,6 @@ export function ReaderScreen() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setSelectionMapping(null);
-      setSelectionAnchor(null);
       setActiveHighlight(null);
       setBarError(null);
       setRemoveError(null);
@@ -239,7 +241,6 @@ export function ReaderScreen() {
         lastSelectionTextRef.current = null;
         setBarError(null);
         setSelectionMapping(null);
-        setSelectionAnchor(null);
       }, 150);
     };
 
@@ -274,17 +275,7 @@ export function ReaderScreen() {
         setBarError(null);
       }
 
-      const liveRange = window.getSelection()?.rangeCount
-        ? window.getSelection()?.getRangeAt(0)
-        : null;
-      const rect =
-        liveRange && typeof liveRange.getBoundingClientRect === "function"
-          ? liveRange.getBoundingClientRect()
-          : null;
       setActiveHighlight(null);
-      setSelectionAnchor(
-        rect ? { top: rect.top, bottom: rect.bottom } : null,
-      );
       setSelectionMapping(mapping);
     };
     const onSelectionChange = () => {
@@ -469,7 +460,6 @@ export function ReaderScreen() {
         void cacheDocument({ vdirId, path, text: nextSource, version: "" });
       }
       setSelectionMapping(null);
-      setSelectionAnchor(null);
       setActiveHighlight(null);
       window.getSelection()?.removeAllRanges();
     } catch (caught) {
@@ -567,7 +557,7 @@ export function ReaderScreen() {
   };
 
   return (
-    <div className="reader">
+    <div className="reader" ref={setReaderElement}>
       <header
         className={`reader__chrome${chromeVisible ? "" : " is-hidden"}`}
         aria-hidden={!chromeVisible}
@@ -641,7 +631,6 @@ export function ReaderScreen() {
       {ready && selectionMapping ? (
         <HighlightBar
           mapping={selectionMapping}
-          style={actionBarStyle(selectionAnchor)}
           canWrite={connection?.role === "editor"}
           online={online}
           saving={saving}

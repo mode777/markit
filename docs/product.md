@@ -88,7 +88,8 @@ relevant, **Retry**.
 ### Highlight
 
 1. Long-press selects text using the platform selection UI.
-2. A compact action bar appears above the selection: **Highlight**, **Copy**.
+2. A compact action shelf docks at the bottom of the screen: **Highlight**,
+   **Copy**.
 3. **Highlight** maps the selection to exact source offsets, trims surrounding
    whitespace, and writes one highlight per block. A selection over several
    paragraphs, list items, or table cells becomes several marks rather than one
@@ -133,7 +134,7 @@ note.
 
 - A new user connects and opens a document in under a minute without help.
 - A cached document opens in under a second on a mid-range phone.
-- Highlighting feels like marking paper: action bar within one tap, result
+- Highlighting feels like marking paper: actions within one tap, result
   visible immediately, upload completes in the background.
 - Zero cases of silent content loss under concurrent edits.
 - Lighthouse: installable PWA, accessibility ≥ 95, performance ≥ 90 on mobile.

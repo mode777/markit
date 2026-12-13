@@ -130,6 +130,22 @@ describe("Reader highlighting", () => {
     });
   });
 
+  it("docks the selection actions at the bottom of the viewport", async () => {
+    const { container } = renderReader("editor");
+    await screen.findByRole("heading", { name: "Note" });
+
+    await waitFor(() => {
+      selectWords(container);
+      expect(
+        screen.getByRole("button", { name: "Highlight" }),
+      ).toBeInTheDocument();
+    });
+
+    const bar = screen.getByRole("toolbar", { name: "Selection actions" });
+    expect(bar).toHaveClass("selection-bar--dock");
+    expect(bar).not.toHaveAttribute("style");
+  });
+
   it("offers only copy to a viewer", async () => {
     const { container } = renderReader("viewer");
     await screen.findByRole("heading", { name: "Note" });
