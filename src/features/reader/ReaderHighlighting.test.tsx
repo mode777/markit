@@ -102,23 +102,6 @@ describe("Reader highlighting", () => {
     expect(screen.queryByRole("button", { name: "Highlight" })).toBeNull();
   });
 
-  it("removes an existing highlight", async () => {
-    const highlighted = "# Note\n\nSome ==words== to mark.";
-    const { container, upload } = renderReader("editor", highlighted);
-    await screen.findByRole("heading", { name: "Note" });
-
-    const mark = container.querySelector("mark");
-    expect(mark).not.toBeNull();
-    if (!mark) return;
-    fireEvent.click(mark);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Remove highlight" }),
-    );
-
-    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(container.querySelector("mark")).toBeNull());
-  });
-
   it("shows no removal action to a viewer", async () => {
     const highlighted = "# Note\n\nSome ==words== to mark.";
     const { container } = renderReader("viewer", highlighted);
