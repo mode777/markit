@@ -15,12 +15,11 @@ before the offline layer. Each milestone ends with something usable on a phone.
 - [x] Add the 404 fallback for deep links.
 - [x] Add design tokens, type scale, and the self-hosted reading font.
 - [x] Add a credential-shaped bundle scan and the `verify` gate.
-- [ ] Push to `main` and confirm the live Pages URL and a green workflow run
-      (human action).
+- [x] Push to `main` and confirm the live Pages URL and a green workflow run.
 
 **Exit:** `npm run build` produces a deployable app; deep links boot through the
-local Pages smoke; the workflow is gated and ready. The live URL and a green CI
-run require the human push and deploy.
+local Pages smoke; the workflow is gated; <https://mode777.github.io/markit/> is
+live and the deploy run is green.
 
 ## M1 — Connect, browse, read
 

@@ -19,13 +19,13 @@ back into the Markdown file through Stratofold.
 
 ## Status
 
-M0 foundation is complete locally: the strict Vite/React/TypeScript shell,
+M0 foundation is complete and deployed: the strict Vite/React/TypeScript shell,
 quality gates, paper/night design with self-hosted Literata, manifest and
 service-worker foundation, 404 fallback, and a gated GitHub Pages workflow.
 Reader and connection features start at M1 in [`docs/plan.md`](./docs/plan.md).
 
-Nothing is deployed yet. A push to `main` triggers the Pages workflow; the site
-will live at <https://mode777.github.io/markit/>.
+Live at <https://mode777.github.io/markit/>. A push to `main` runs the Pages
+workflow and redeploys the site.
 
 v1 renders a placeholder for inline images. Images from the same vdir are on the
 post-v1 roadmap as milestone M5 in [`docs/plan.md`](./docs/plan.md).

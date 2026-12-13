@@ -34,9 +34,10 @@ Baseline specs are updated only through `nsx-init`, `nsx-explore` and `nsx-sync`
 
 ## Status
 
-M0 foundation is complete locally: scaffold, quality gates, design tokens,
-PWA shell, 404 fallback, and the Pages workflow. Reader and connection features
-start at M1. Nothing is deployed yet; the first push to `main` runs the workflow.
+M0 foundation is complete and deployed at <https://mode777.github.io/markit/>:
+scaffold, quality gates, design tokens, PWA shell, 404 fallback, and the Pages
+workflow. Reader and connection features start at M1. A push to `main` runs the
+workflow and redeploys.
 
 ## Stack (settled)
 
