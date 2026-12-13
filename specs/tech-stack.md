@@ -1,30 +1,40 @@
 # Technical choices
 
 ## Stack
-- Language/runtime: TypeScript in strict mode; evergreen browsers; Node.js 22+ for local tooling.
-- Frameworks/libraries: React 19, Vite, React Router, `@stratofold/client`, `unified` + `remark-parse` + `remark-gfm`, `vite-plugin-pwa`, `idb`.
+- Language/runtime: TypeScript 5.9 in strict mode; evergreen browsers; Node.js 22+ for local tooling (current machine: 22.9).
+- Frameworks/libraries: React 19.3, Vite 6.4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; React Router, `@stratofold/client`, `unified` + `remark-parse` + `remark-gfm`, and `idb` are planned for later stages.
 - Data/storage: Stratofold HTTPS API for documents and writes; localStorage for the connection and preferences; IndexedDB for the document cache.
 - Infrastructure/platform: GitHub Pages project site under `/markit/`, built and deployed by GitHub Actions. No MarkIt server, database, or secret store.
-- Reading type: self-hosted Literata variable font (SIL OFL); system UI font for chrome.
+- Reading type: self-hosted Literata variable font, four Latin/Latin-Ext normal and italic faces copied from `@fontsource-variable/literata` (dev dependency, SIL OFL); system UI font for chrome.
 - License: MIT, with the root `LICENSE` file and matching package metadata.
 
 ## Commands
-Planned after the M0 scaffold; none exist yet.
+Available now:
 - Install: `npm install`
-- Build: `npm run build`
-- Test all: `npm run test`
-- Test one: `npm run test -- <pattern>`
-- Lint/typecheck: `npm run lint` and `npm run typecheck`
-- Run: `npm run dev`
-- End-to-end: `npm run test:e2e`
-
-Unknown command details remain `TBD` until the scaffold lands.
+- Build: `npm run build` (`tsc -b && vite build`)
+- Run: `npm run dev` (serves at `http://127.0.0.1:5173/markit/`)
+- Preview: `npm run preview`
+- Lint: `npm run lint`
+- Typecheck: `npm run typecheck`
+- Test all: `npm test`
+- Test watch: `npm run test:watch`
+- Pages smoke: `npm run test:pages` (after a build; serves `dist/` under `/markit/`)
+- Browser smoke: `npm run test:e2e` (builds, then Playwright uses Chrome at 390×844)
+- Credential scan: `npm run check:secrets` (after a build)
+- Full gate: `npm run verify` (includes the Pages smoke)
 
 ## Conventions
+- Vite stays on the 6.x line while the development Node is 22.9; Vite 7 and 8 require Node 22.12 or newer. Revisit when the toolchain Node is upgraded.
 - All asset and route URLs derive from `import.meta.env.BASE_URL`; `/markit/` is the production base.
 - Markdown source offsets are UTF-16 indices and must match `String.prototype.slice`.
 - Writes are surgical string edits; Markdown is never parsed and re-serialized for upload.
 - Every upload uses `ifVersion` from `stat`; a conflict stops the write.
+- `npm run verify` is the local gate; CI runs the same sequence before deploy.
+- Reading colours, type, spacing, and motion values come from `src/styles/tokens.css`; do not hard-code palette values in feature CSS.
+- PWA registration is `prompt`; do not silently skip waiting. No Workbox runtime-caching route may cover Stratofold API or file responses.
+- App icons live in `public/icons/`; the source mark is `icon.svg` and the PNGs are generated from it. They are placeholders until final branding.
+- `npm run build` copies `index.html` to `404.html` in `postbuild`; the local Pages server reproduces GitHub Pages’ 404 status for deep links.
+- Playwright uses the installed `chrome` channel, not a downloaded browser; the web server is `scripts/serve-dist.mjs`.
 - The Markdown renderer builds React elements from mdast; raw HTML is never injected.
 - The app never loads third-party scripts, fonts, styles, or images.
 - Phone-first: verify 390×844 and 320×568; 44×44 px minimum targets.

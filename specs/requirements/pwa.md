@@ -8,6 +8,30 @@ Make MarkIt installable, resilient on a phone, and deployable to GitHub Pages wi
   Rationale: The app is meant to live on a phone home screen, not in a browser tab.
   Fit: The browser reports the app as installable and the installed app opens standalone at the library.
 
+- `PWA-MANIFEST` — Declare a base-scoped manifest.
+  Parent: `PWA-INSTALL`.
+  MarkIt shall serve a manifest with the name `MarkIt`, short name, start URL and scope under `/markit/`, standalone display, theme and background colours, and a stable id.
+  Rationale: A stable identity keeps the installed app and its storage consistent across deploys.
+  Fit: `dist/manifest.webmanifest` parses and contains all required values.
+
+- `PWA-ICONS` — Serve installable icons from the app origin.
+  Parent: `PWA-INSTALL`.
+  MarkIt shall serve 192 px and 512 px icons, a maskable 512 px icon, an SVG favicon, and a 180 px Apple touch icon.
+  Rationale: Launchers and iOS use different icon shapes and sizes.
+  Fit: All five files exist under `/markit/icons/`, return 200, and the manifest references the PNG and maskable icons.
+
+- `PWA-SERVICE-WORKER` — Register a base-scoped service worker.
+  Parent: `PWA-SHELL`.
+  When the production app loads, MarkIt shall register a service worker with scope `/markit/` that precaches the shell, CSS, fonts, and icons.
+  Rationale: Installability requires a worker, and the Pages base path makes scope easy to get wrong.
+  Fit: `dist/sw.js` exists, the production page registers it, and the precache list contains a woff2.
+
+- `PWA-SW-NO-API` — Keep API traffic out of the service-worker route table.
+  Parent: `PWA-NO-API-CACHE`.
+  The service worker shall not add a runtime route for Stratofold API or file responses.
+  Rationale: Authorization-scoped responses must not be replayed across sessions or after revocation.
+  Fit: The generated Workbox configuration contains no `api/sf` or `files/` runtime route.
+
 - `PWA-SHELL` — Boot offline.
   MarkIt shall precache the application shell, styles, fonts, and icons so that a cold launch without a network reaches a usable screen with an offline explanation.
   Rationale: An installed reader that shows a browser error when offline is not a reader.
@@ -41,7 +65,7 @@ Make MarkIt installable, resilient on a phone, and deployable to GitHub Pages wi
 - `PWA-SECRETS` — Ship no credentials.
   MarkIt shall build and deploy without any connection string or token in the bundle, source maps, service-worker cache manifest, or generated HTML.
   Rationale: GitHub Pages is public; a committed or generated secret is a permanent leak.
-  Fit: The deploy gate scans the build output for `sfconn_v1_` and `sf_v1_` and fails on a match.
+  Fit: The deploy gate scans the build output for credential-shaped `sfconn_v1_` and `sf_v1_` values (prefix plus a plausible payload) and fails on a match; a bare parser prefix is not a credential.
 
 - `PWA-NO-API-CACHE` — Do not cache authenticated API traffic in the service worker.
   MarkIt shall not route Stratofold API responses through the service-worker HTTP cache; document persistence belongs to the explicit IndexedDB cache.

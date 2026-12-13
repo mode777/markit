@@ -24,7 +24,9 @@
 
 | Module | Responsibility | Depends on | Code / spec |
 |---|---|---|---|
-| App shell and routes | Boot, route between Connect, Library, Reader, Settings; error boundary; update prompt | PWA, storage | planned `src/app/` |
+| App shell and routes | Boot, route between Connect, Library, Reader, Settings; error boundary; update prompt | PWA, storage | `src/main.tsx`, `src/App.tsx`; feature routes planned in `src/app/` |
+| Quality gates | Lint, typecheck, component tests, and credential-shaped build-output scan | App shell, scripts | `eslint.config.js`, `vitest.config.ts`, `scripts/check-secrets.mjs` |
+| Delivery | 404 fallback, local Pages server, browser smoke, Pages workflow | App shell, PWA | `scripts/copy-404.mjs`, `scripts/serve-dist.mjs`, `tests/e2e/`, `.github/workflows/pages.yml` |
 | Connection | Parse and verify a connection string, expose the configured client and role, disconnect | Stratofold gateway, storage | planned `src/features/connection/`; [module-connection](./module-connection.md) |
 | Stratofold gateway | One configured client; error normalization; per-file write mutex | `@stratofold/client` | planned `src/lib/stratofold/` |
 | Library | List a path, filter Markdown, folders-first sort, breadcrumbs, refresh, stale/offline states | Gateway, storage | planned `src/features/library/`; [requirements](../requirements/library.md) |
@@ -32,8 +34,8 @@
 | Markdown engine | Parse GFM, preserve source offsets, render React elements, recognise `==…==` | `unified`, `remark` | planned `src/lib/markdown/`; [module-markdown](./module-markdown.md) |
 | Highlights | Map selections to source offsets, apply/remove markers, run conditional writes, handle conflicts | Markdown engine, gateway | planned `src/features/highlights/`; [module-highlights](./module-highlights.md) |
 | Local storage | Typed connection/preferences, IndexedDB document cache, reading positions, eviction | Browser APIs | planned `src/lib/storage/` |
-| PWA layer | Manifest, app-shell precache, SPA navigation fallback, update prompt, install entry | Workbox | planned `src/lib/pwa/`; [requirements](../requirements/pwa.md) |
-| Design system | Tokens, typography, base CSS, focus and motion rules | none | planned `src/styles/`; `docs/design.md` |
+| PWA layer | Manifest, icon set, app-shell precache, base-scoped service worker, SPA navigation fallback; update prompt and install entry planned | Workbox | `vite.config.ts` (VitePWA), `public/icons/`; [requirements](../requirements/pwa.md) |
+| Design system | Tokens, typography, base CSS, focus and motion rules | none | `src/styles/tokens.css`, `src/styles/fonts.css`, `src/styles/base.css`, `src/App.css`; `docs/design.md` |
 
 ## Other concerns
 
@@ -52,4 +54,9 @@
 | 2026-12-13 | Static PWA on GitHub Pages, direct to Stratofold | No operator or secret store; data already lives in the user's vdir | Companion server, native app, hosting inside Stratofold | active — [ADR 0001](../../docs/decisions/0001-static-pwa.md) |
 | 2026-12-13 | Highlights are `==text==` in the Markdown | Portable to Obsidian and every other Markdown tool; no sidecar or database | Sidecar JSON, annotations collection, `<mark>` HTML | active — [ADR 0002](../../docs/decisions/0002-highlights-in-markdown.md) |
 | 2026-12-13 | Token stored on the device in localStorage | A static app must reconnect across launches | Session-only, IndexedDB, URL fragment, WebAuthn encryption | active — [ADR 0003](../../docs/decisions/0003-device-credential.md) |
-| 2026-12-13 | Vite + React + TypeScript | Small static bundle, strong typing at the API boundary, broad familiarity | Svelte, vanilla TypeScript, framework-free | active |
+| 2026-12-13 | Vite 6 + React 19 + TypeScript 5.9 | Small static bundle, strong typing at the API boundary; Vite 6 supports the current Node 22.9 | Svelte, vanilla TypeScript, framework-free, Vite 7/8 | active |
+| 2026-12-13 | Credential scan matches prefix plus payload | The bundled client contains the bare prefix constants; only a token-shaped value is a leak | Prefix-only grep, no scan | active |
+| 2026-12-13 | Self-host only Literata Latin and Latin-Ext faces | Four files cover the reading set without shipping Cyrillic/Greek subsets | Import all Fontsource subsets, use a font CDN | active |
+| 2026-12-13 | Prompt service-worker registration; no runtime API cache | Silent swaps mix asset versions, and auth-scoped responses must never enter the HTTP cache | autoUpdate, runtime caching for Markdown | active |
+| 2026-12-13 | Copy `index.html` to `404.html` for Pages deep links | GitHub Pages has no SPA rewrite; the copy keeps base-prefixed assets and boots the app | Hash routing, a custom 404 page | active |
+| 2026-12-13 | Playwright uses the installed Chrome channel | Avoids a browser download and matches the local device browser | Bundled Chromium | active |

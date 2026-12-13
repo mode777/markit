@@ -1,0 +1,30 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 512 512"
+  role="img"
+  aria-label="MarkIt"
+>
+  <rect width="512" height="512" fill="#f6f2e8" />
+  <path
+    d="M148 104h168l48 48v256H148z"
+    fill="none"
+    stroke="#211e1a"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M316 104v48h48"
+    fill="none"
+    stroke="#211e1a"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M188 232h136M188 288h100"
+    fill="none"
+    stroke="#211e1a"
+    stroke-width="18"
+    stroke-linecap="round"
+  />
+  <rect x="188" y="344" width="136" height="22" fill="#efdda8" />
+</svg>

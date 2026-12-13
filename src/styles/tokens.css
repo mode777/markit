@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+
+  /* Paper */
+  --paper: #f6f2e8;
+  --paper-raised: #fbf8f0;
+  --ink: #211e1a;
+  --ink-soft: #5e574c;
+  --ink-faint: #8a8274;
+  --rule: #ded6c6;
+  --highlight: #efdda8;
+  --selection: #d8cfba;
+  --danger: #8c3b2e;
+
+  /* Reading */
+  --measure: 34rem;
+  --gutter: clamp(1.25rem, 6vw, 1.5rem);
+  --reading-size: 1.1875rem;
+  --reading-leading: 1.65;
+  --font-reading:
+    "Literata", "Iowan Old Style", Charter, Georgia, serif;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    /* Night */
+    --paper: #121211;
+    --paper-raised: #1a1917;
+    --ink: #e9e4d8;
+    --ink-soft: #a39c8e;
+    --ink-faint: #756f63;
+    --rule: #2c2a25;
+    --highlight: #4a3d1c;
+    --selection: #35312a;
+    --danger: #d08a7e;
+  }
+}

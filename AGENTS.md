@@ -34,8 +34,9 @@ Baseline specs are updated only through `nsx-init`, `nsx-explore` and `nsx-sync`
 
 ## Status
 
-M0 bootstrap only. **No application code exists yet.** Do not add features
-before the scaffold in `docs/plan.md` is in place.
+M0 foundation is complete locally: scaffold, quality gates, design tokens,
+PWA shell, 404 fallback, and the Pages workflow. Reader and connection features
+start at M1. Nothing is deployed yet; the first push to `main` runs the workflow.
 
 ## Stack (settled)
 
@@ -82,20 +83,22 @@ Feature code stays inside its feature folder. Cross-feature mechanics live in
 
 ## Commands
 
-Available once the M0 scaffold lands:
-
 ```sh
-npm run dev          # Vite dev server
-npm run build        # typecheck + production build
+npm run dev          # Vite dev server at /markit/
+npm run build        # typecheck + production build + 404 copy
 npm run preview      # preview the production build
 npm run test         # unit tests
-npm run test:e2e     # Playwright, phone viewport
-npm run typecheck    # tsc --noEmit
+npm run test:pages   # base-path and deep-link smoke against dist/
+npm run test:e2e     # Playwright phone smoke using local Chrome
+npm run typecheck    # tsc -b
 npm run lint         # ESLint
+npm run check:secrets
+npm run verify       # lint, typecheck, tests, build, scan, Pages smoke
 ```
 
-A production build must never contain a connection string or token. Add a
-bundle scan to CI that fails on `sfconn_v1_` and `sf_v1_`.
+A production build must never contain a connection string or token. The scan
+matches credential-shaped values (prefix plus payload); bare parser prefixes
+such as `sf_v1_` are expected in the bundled client.
 
 ## Non-negotiable invariants
 

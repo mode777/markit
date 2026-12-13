@@ -7,18 +7,20 @@ before the offline layer. Each milestone ends with something usable on a phone.
 
 - [x] Create the GitHub repository and link the Pages URL.
 - [x] Settle product, architecture, design, and the working agreement.
-- [ ] Scaffold Vite + React + TypeScript with strict settings, `"license":
+- [x] Scaffold Vite + React + TypeScript with strict settings, `"license":
       "MIT"`, and a `/markit/` base path.
-- [ ] Add linting, formatting, unit-test runner, and the production build gate.
-- [ ] Add `vite-plugin-pwa`, manifest, placeholder icons, and the Pages workflow
-      (build → secret scan → artifact → deploy).
-- [ ] Add the 404 fallback for deep links.
-- [ ] Add design tokens, type scale, and the self-hosted reading font.
-- [ ] Add a bundle-scan test for `sfconn_v1_` / `sf_v1_`.
+- [x] Add linting, unit-test runner, and the production build gate.
+- [x] Add `vite-plugin-pwa`, manifest, placeholder icons, and the Pages workflow
+      (build → verify → artifact → deploy).
+- [x] Add the 404 fallback for deep links.
+- [x] Add design tokens, type scale, and the self-hosted reading font.
+- [x] Add a credential-shaped bundle scan and the `verify` gate.
+- [ ] Push to `main` and confirm the live Pages URL and a green workflow run
+      (human action).
 
-**Exit:** `npm run build` produces a deployable app at
-`https://mode777.github.io/markit/`; refreshing a nested route works; CI is green;
-the deployed bundle contains no credential-shaped strings.
+**Exit:** `npm run build` produces a deployable app; deep links boot through the
+local Pages smoke; the workflow is gated and ready. The live URL and a green CI
+run require the human push and deploy.
 
 ## M1 — Connect, browse, read
 

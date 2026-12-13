@@ -6,6 +6,11 @@ dist/
 dist-ssr/
 coverage/
 
+# Browser tests
+test-results/
+playwright-report/
+blob-report/
+
 # Local environment (never commit connection strings or tokens)
 .env
 .env.*

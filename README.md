@@ -19,12 +19,13 @@ back into the Markdown file through Stratofold.
 
 ## Status
 
-Repository bootstrapped. **No application code has been written yet.** The
-product, architecture, design language, and delivery plan are settled in
-[`docs/`](./docs). Implementation starts at milestone M1 in
-[`docs/plan.md`](./docs/plan.md).
+M0 foundation is complete locally: the strict Vite/React/TypeScript shell,
+quality gates, paper/night design with self-hosted Literata, manifest and
+service-worker foundation, 404 fallback, and a gated GitHub Pages workflow.
+Reader and connection features start at M1 in [`docs/plan.md`](./docs/plan.md).
 
-The app will be published at <https://mode777.github.io/markit/>.
+Nothing is deployed yet. A push to `main` triggers the Pages workflow; the site
+will live at <https://mode777.github.io/markit/>.
 
 v1 renders a placeholder for inline images. Images from the same vdir are on the
 post-v1 roadmap as milestone M5 in [`docs/plan.md`](./docs/plan.md).
@@ -60,8 +61,16 @@ except the Stratofold origin embedded in the connection string.
 ## Development
 
 The stack is Vite + React + TypeScript, with `@stratofold/client` for the data
-plane and a PWA service worker for the app shell. Exact commands arrive with
-the M0 scaffold; see [`AGENTS.md`](./AGENTS.md) for the working agreement.
+plane and a PWA service worker for the app shell.
+
+```sh
+npm install
+npm run dev        # http://127.0.0.1:5173/markit/
+npm run verify     # lint, typecheck, unit tests, build, scan, Pages smoke
+npm run test:e2e   # Playwright phone smoke using local Chrome
+```
+
+See [`AGENTS.md`](./AGENTS.md) for the working agreement.
 
 ## License
 
