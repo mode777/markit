@@ -2,7 +2,7 @@
 
 ## Stack
 - Language/runtime: TypeScript 5.9 in strict mode; evergreen browsers; Node.js 22+ for local tooling (current machine: 22.9).
-- Frameworks/libraries: React 19.3, Vite 6.4, React Router 7, `@stratofold/client` 0.16, `unified` 11 + `remark-parse` 11 + `remark-gfm` 4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, `idb` 8, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; `fake-indexeddb` for tests.
+- Frameworks/libraries: React 19.3, Vite 6.4, React Router 7, `@stratofold/client` 0.16, `unified` 11 + `remark-parse` 11 + `remark-gfm` 4 + `remark-highlight-mark` 1.4, `@vitejs/plugin-react` 4.7, `vite-plugin-pwa` 2.0, `idb` 8, ESLint 9, Vitest 4, Testing Library, Playwright 1.66; `fake-indexeddb` for tests.
 - Data/storage: Stratofold HTTPS API for documents and writes; localStorage for the connection and preferences; IndexedDB for the document cache.
 - Infrastructure/platform: GitHub Pages project site under `/markit/`, built and deployed by GitHub Actions. No MarkIt server, database, or secret store.
 - Reading type: self-hosted Literata variable font, four Latin/Latin-Ext normal and italic faces copied from `@fontsource-variable/literata` (dev dependency, SIL OFL); system UI font for chrome.

@@ -193,6 +193,24 @@ function renderNode(
         </code>
       );
 
+    case "highlight": {
+      const start = startOffset(node);
+      const end = endOffset(node);
+      return (
+        <mark
+          key={key}
+          data-src-start={start}
+          data-src-end={end}
+          data-hl-start={start}
+          data-hl-end={end}
+          data-hl-content-start={start + 2}
+          data-hl-content-end={end - 2}
+        >
+          {renderChildren(node, context)}
+        </mark>
+      );
+    }
+
     case "link": {
       const children = renderChildren(node, context);
       return (

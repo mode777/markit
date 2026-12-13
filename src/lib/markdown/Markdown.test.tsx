@@ -92,6 +92,19 @@ describe("Markdown", () => {
     expect(inlineCode?.querySelector("mark")).toBeNull();
   });
 
+  it("renders a highlight containing bold inline formatting", () => {
+    const sourceWithBold = "A ==critical **method** here== end.";
+    const { container } = render(
+      <Markdown document={parseMarkdown(sourceWithBold)} />,
+    );
+    const mark = container.querySelector("mark");
+
+    expect(mark).not.toBeNull();
+    expect(mark?.textContent).toBe("critical method here");
+    expect(mark?.querySelector("strong")?.textContent).toBe("method");
+    expect(container.textContent).not.toContain("==");
+  });
+
   it("drops raw HTML and renders an image placeholder", () => {
     const { container } = renderFixture();
 

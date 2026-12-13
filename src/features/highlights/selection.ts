@@ -144,7 +144,8 @@ export function mapSelection(
       }
 
       const holder = annotatedHolder(node);
-      if (holder?.matches("mark[data-hl-start][data-hl-end]")) {
+      const highlight = holder?.closest("mark[data-hl-start][data-hl-end]");
+      if (highlight) {
         return { ok: false, reason: "overlap", text: selected };
       }
 
